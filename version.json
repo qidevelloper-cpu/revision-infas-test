@@ -1,10 +1,14 @@
 {
- "v": "a77e15dd03",
+ "v": "cc0bd7ffe2",
  "date": "2026-11-28",
- "sig": "860eeed2be91281e919796b4792079a40711d4f4",
+ "sig": "0adf181a61fd01208385b3f91a2b782909b86461",
  "notes": [
   {
-   "t": "Nouvelle mise à jour"
+   "t": "Nouveau : Chirurgie 2, 150 questions"
+  },
+  {
+   "t": "📘 Nouveau cours : Chirurgie 2 — Infectiologie, plaies et brûlures",
+   "m": "xchir2"
   }
  ],
  "mats": {
@@ -96,6 +100,10 @@
    "t": "Ophtalmologie",
    "h": "864477f569d744990ba9ccbbd3a43fd64a031847"
   },
+  "xchir2": {
+   "t": "Chirurgie 2 — Infectiologie, plaies et brûlures",
+   "h": "0e6a78be0b9e41aaee49ed56d7ecb11673b750fe"
+  },
   "xmedann": {
    "t": "Médecine — Annales corrigées L3 IDE",
    "h": "da1668a3cde14d3203d0ee651fa460c299e649de"
@@ -110,6 +118,19 @@
   }
  },
  "hist": [
+  {
+   "v": "cc0bd7ffe2",
+   "date": "2026-11-28",
+   "notes": [
+    {
+     "t": "Nouveau : Chirurgie 2, 150 questions"
+    },
+    {
+     "t": "📘 Nouveau cours : Chirurgie 2 — Infectiologie, plaies et brûlures",
+     "m": "xchir2"
+    }
+   ]
+  },
   {
    "v": "a77e15dd03",
    "date": "2026-11-28",
@@ -194,22 +215,10 @@
      "t": "Nouveau : les J de la Correction nationale en accès direct"
     }
    ]
-  },
-  {
-   "v": "6daf3bf34b",
-   "date": "2026-11-27",
-   "notes": [
-    {
-     "t": "Nouveaux sujets J7 à J10 en Préparation D.E"
-    },
-    {
-     "t": "🔄 Cours mis à jour : CORRECTION NATIONAL DES EXAMENS BLANC IDE/SF MAE",
-     "m": "xmvkq4zed"
-    }
-   ]
   }
  ],
  "moteur": 2,
  "format": 2,
- "oblig": 1
+ "oblig": 1,
+ "auto": 2
 }
