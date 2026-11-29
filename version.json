@@ -1,10 +1,10 @@
 {
- "v": "29edae3269",
+ "v": "21039a27e3",
  "date": "2026-11-29",
- "sig": "ef410ad747abf0c5868d4aaf729f2ee4cab6173d",
+ "sig": "7abfaffc279333b1c49d1ae63405127aada04a1e",
  "notes": [
   {
-   "t": "🧮 Calculatrice : corrige un chiffre et revois tes anciens résultats"
+   "t": "📘 Nouveau : Sujets par licence (SUJET L1 / SUJET L2)"
   }
  ],
  "mats": {
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "21039a27e3",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "📘 Nouveau : Sujets par licence (SUJET L1 / SUJET L2)"
+    }
+   ]
+  },
+  {
    "v": "29edae3269",
    "date": "2026-11-29",
    "notes": [
@@ -196,19 +205,6 @@
    "notes": [
     {
      "t": "Tous les J sur revisioninfas.org"
-    }
-   ]
-  },
-  {
-   "v": "18a36dac26",
-   "date": "2026-11-27",
-   "notes": [
-    {
-     "t": "Nouveaux sujets J en Médecine, Chirurgie et pour les auxiliaires"
-    },
-    {
-     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-     "m": "xmvkq4zed"
     }
    ]
   }
