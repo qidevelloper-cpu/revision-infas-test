@@ -4719,7 +4719,7 @@ function licTot(L){const it=licItems(L,'all'),ms=new Set(it.map(x=>x.mid));retur
 function licOpen(L,i){const x=(LIC[L]||[])[i];if(!x)return;const c=licChs(x);S.lastMat=x.mid;save();
  if(c&&c.length===1){go('dech',{id:x.mid,c:c[0]});return}if(c){go('licch',{L,i});return}go('sujets',{id:x.mid})}
 B('home.lic','Sujets par licence (L1 / L2)',()=>{const a=licTot('L1'),b=licTot('L2');if(!a.q&&!b.q)return'';
- const t=(L,e,cl,n)=>`<button class="lict ${cl}" onclick="go('lic',{L:'${L}'})">${S.niv===L?`<span class="licyou">${T('lic.you','TON ANNÉE')}</span>`:''}<span class="lice">${e}</span><b>${T('lic.'+L,'SUJET '+L)}</b><span class="licl">${T('lic.'+L+'.l',L==='L1'?'Licence 1':'Licence 2')}</span><small>${T('lic.n','{m} matières<br>{q} questions',{m:n.m,q:n.q})}</small></button>`;
+ const t=(L,e,cl,n)=>`<button class="lict ${cl}" onclick="go('lic',{L:'${L}'})">${S.niv===L?`<span class="licyou">${T('lic.you','TON ANNÉE')}</span>`:''}<span class="lice">${e}</span><b>${T('lic.'+L,'SUJET '+L)}</b><span class="licl">${T('lic.'+L+'.l',L==='L1'?'Licence 1':'Licence 2')}</span><small>${T('lic.n','{m} matières<br>{q} questions',{m:n.m,q:n.q})}</small><span class="licsoon">${T('lic.soon','✨ D’autres matières très bientôt disponibles')}</span></button>`;
  return `<div class="card sf licbox"><h3>${T('lic.h','📘 SUJETS PAR LICENCE')} <span class="licnew">${T('lic.new','NOUVEAU')}</span></h3><div class="muted small">${T('lic.sub','Les sujets de ton année, rassemblés au même endroit.')}</div>
  <div class="licgrid">${t('L1','🌱','l1',a)}${t('L2','📗','l2',b)}</div></div>`});
 SCREENS.lic={n:'Sujets par licence',ctx:1,hdr:()=>miniHeader(T('lic.small','📘 Sujets par licence'),ctx.L==='L1'?T('lic.L1t','🌱 SUJET L1'):T('lic.L2t','📗 SUJET L2')).replace('class="hdr mini"','class="hdr mini lichd '+(ctx.L==='L1'?'l1':'l2')+'"'),blocks:['lic.main']};
@@ -4751,6 +4751,7 @@ const LIC_BIG=['xformules','xprepade','xpedexo'];
 .lict.l1{background:linear-gradient(150deg,#2BB39A,#17594C)}.lict.l2{background:linear-gradient(150deg,#E8772E,#B5521A)}
 .lict:active{filter:brightness(1.07)}.lice{font-size:26px}.lict b{font-size:28px;font-weight:900;line-height:1.02;letter-spacing:.4px}
 .licl{font-size:12px;font-weight:700;opacity:.92}.lict small{font-size:12px;margin-top:8px;opacity:.95;line-height:1.35;color:#fff}
+.licsoon{display:block;margin-top:8px;font-size:11.5px;font-weight:800;line-height:1.25;background:rgba(255,255,255,.2);border-radius:10px;padding:5px 7px}
 .licyou{position:absolute;top:9px;right:9px;background:#fff;color:var(--h1,#0E3B33);font-size:10px;font-weight:800;border-radius:12px;padding:2px 7px}
 .lichd.l1{background:linear-gradient(150deg,#2BB39A,#17594C)!important}.lichd.l2{background:linear-gradient(150deg,#E8772E,#B5521A)!important}
 .licb{display:inline-block;font-size:10px;font-weight:800;border-radius:10px;padding:2px 7px;vertical-align:2px;text-transform:none;letter-spacing:0}

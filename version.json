@@ -1,10 +1,10 @@
 {
- "v": "21039a27e3",
+ "v": "e2c803efe5",
  "date": "2026-11-29",
- "sig": "7abfaffc279333b1c49d1ae63405127aada04a1e",
+ "sig": "eb5b8e267e68acf3680b65e0917206e684cfb817",
  "notes": [
   {
-   "t": "📘 Nouveau : Sujets par licence (SUJET L1 / SUJET L2)"
+   "t": "📘 Nouveau : tes sujets L1 et L2 réunis au même endroit"
   }
  ],
  "mats": {
@@ -115,11 +115,11 @@
  },
  "hist": [
   {
-   "v": "21039a27e3",
+   "v": "e2c803efe5",
    "date": "2026-11-29",
    "notes": [
     {
-     "t": "📘 Nouveau : Sujets par licence (SUJET L1 / SUJET L2)"
+     "t": "📘 Nouveau : tes sujets L1 et L2 réunis au même endroit"
     }
    ]
   },
@@ -211,6 +211,5 @@
  ],
  "moteur": 2,
  "format": 2,
- "oblig": 1,
- "auto": 2
+ "auto": 4
 }
