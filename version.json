@@ -1,10 +1,10 @@
 {
- "v": "e2c803efe5",
+ "v": "c887d5a3dc",
  "date": "2026-11-29",
- "sig": "eb5b8e267e68acf3680b65e0917206e684cfb817",
+ "sig": "0c49871a07bc372f82652b75216e9480c28e260b",
  "notes": [
   {
-   "t": "📘 Nouveau : tes sujets L1 et L2 réunis au même endroit"
+   "t": "⋮ Nouveau : tes notions, favoris et glossaire dans ton espace"
   }
  ],
  "mats": {
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "c887d5a3dc",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "⋮ Nouveau : tes notions, favoris et glossaire dans ton espace"
+    }
+   ]
+  },
+  {
    "v": "e2c803efe5",
    "date": "2026-11-29",
    "notes": [
@@ -196,15 +205,6 @@
    "notes": [
     {
      "t": "Nouvelle mise à jour"
-    }
-   ]
-  },
-  {
-   "v": "facd259fcb",
-   "date": "2026-11-27",
-   "notes": [
-    {
-     "t": "Tous les J sur revisioninfas.org"
     }
    ]
   }
