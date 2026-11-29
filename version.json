@@ -1,14 +1,10 @@
 {
- "v": "cc0bd7ffe2",
- "date": "2026-11-28",
- "sig": "0adf181a61fd01208385b3f91a2b782909b86461",
+ "v": "5138b656b4",
+ "date": "2026-11-29",
+ "sig": "493df6d661f85a25919b6baaceb5e748b3ad4a32",
  "notes": [
   {
-   "t": "Nouveau : Chirurgie 2, 150 questions"
-  },
-  {
-   "t": "📘 Nouveau cours : Chirurgie 2 — Infectiologie, plaies et brûlures",
-   "m": "xchir2"
+   "t": "Mes notes : compare tes essais, refais tes erreurs"
   }
  ],
  "mats": {
@@ -119,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "5138b656b4",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "Mes notes : compare tes essais, refais tes erreurs"
+    }
+   ]
+  },
+  {
    "v": "cc0bd7ffe2",
    "date": "2026-11-28",
    "notes": [
@@ -204,15 +209,6 @@
    "notes": [
     {
      "t": "Nouvelle mise à jour"
-    }
-   ]
-  },
-  {
-   "v": "9000ac90e2",
-   "date": "2026-11-27",
-   "notes": [
-    {
-     "t": "Nouveau : les J de la Correction nationale en accès direct"
     }
    ]
   }
