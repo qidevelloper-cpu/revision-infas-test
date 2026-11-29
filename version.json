@@ -1,10 +1,10 @@
 {
- "v": "c887d5a3dc",
+ "v": "351930593f",
  "date": "2026-11-29",
- "sig": "0c49871a07bc372f82652b75216e9480c28e260b",
+ "sig": "02edf3227fc51fed8ff91452b0a2f72d4a8ad041",
  "notes": [
   {
-   "t": "⋮ Nouveau : tes notions, favoris et glossaire dans ton espace"
+   "t": "Nouvelle mise à jour"
   }
  ],
  "mats": {
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "351930593f",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "c887d5a3dc",
    "date": "2026-11-29",
    "notes": [
@@ -192,15 +201,6 @@
   },
   {
    "v": "038dce5904",
-   "date": "2026-11-27",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
-    }
-   ]
-  },
-  {
-   "v": "1a3ffa4f47",
    "date": "2026-11-27",
    "notes": [
     {
