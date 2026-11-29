@@ -1,10 +1,10 @@
 {
- "v": "5138b656b4",
+ "v": "b7159d3303",
  "date": "2026-11-29",
- "sig": "493df6d661f85a25919b6baaceb5e748b3ad4a32",
+ "sig": "cdbb157a0cbf375081f1d46baee6d7c8d9787f67",
  "notes": [
   {
-   "t": "Mes notes : compare tes essais, refais tes erreurs"
+   "t": "Nouvelle mise à jour"
   }
  ],
  "mats": {
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "b7159d3303",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "5138b656b4",
    "date": "2026-11-29",
    "notes": [
@@ -200,15 +209,6 @@
    "notes": [
     {
      "t": "Nouveau : reprends tous tes sujets commencés depuis l'accueil"
-    }
-   ]
-  },
-  {
-   "v": "a82dbbbad2",
-   "date": "2026-11-27",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
     }
    ]
   }
