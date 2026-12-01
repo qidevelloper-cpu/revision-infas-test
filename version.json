@@ -1,7 +1,7 @@
 {
- "v": "702b9b7f7d",
+ "v": "1e09586beb",
  "date": "2026-12-01",
- "sig": "3c232569103e9ca7b77dd9ecdbc1c1f3e21d98ce",
+ "sig": "6240f83398734a44ea41aea8d4ed0638db79e103",
  "notes": [
   {
    "t": "Nouvelle mise à jour"
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "1e09586beb",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "702b9b7f7d",
    "date": "2026-12-01",
    "notes": [
@@ -192,19 +201,6 @@
    "notes": [
     {
      "t": "Mes notes : compare tes essais, refais tes erreurs"
-    }
-   ]
-  },
-  {
-   "v": "cc0bd7ffe2",
-   "date": "2026-11-28",
-   "notes": [
-    {
-     "t": "Nouveau : Chirurgie 2, 150 questions"
-    },
-    {
-     "t": "📘 Nouveau cours : Chirurgie 2 — Infectiologie, plaies et brûlures",
-     "m": "xchir2"
     }
    ]
   }
