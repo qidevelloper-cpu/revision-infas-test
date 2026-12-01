@@ -1,14 +1,10 @@
 {
- "v": "d1de2a5a05",
+ "v": "3d467a5ee3",
  "date": "2026-12-01",
- "sig": "afbbb3e1d00043d78da6a737c68ba5d89434c2ba",
+ "sig": "11f9cae14629dc1e9222c5c621ee1ff9994be865",
  "notes": [
   {
-   "t": "Nouveau : D.E blanc 2 d'Agboville en Médecine"
-  },
-  {
-   "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "m": "xmvkq4zed"
+   "t": "Nouvelle mise à jour"
   }
  ],
  "mats": {
@@ -119,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "3d467a5ee3",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "d1de2a5a05",
    "date": "2026-12-01",
    "notes": [
@@ -202,18 +207,9 @@
      "t": "📘 Nouveau : tes sujets L1 et L2 réunis au même endroit"
     }
    ]
-  },
-  {
-   "v": "29edae3269",
-   "date": "2026-11-29",
-   "notes": [
-    {
-     "t": "🧮 Calculatrice : corrige un chiffre et revois tes anciens résultats"
-    }
-   ]
   }
  ],
  "moteur": 2,
  "format": 2,
- "auto": 4
+ "oblig": 1
 }
