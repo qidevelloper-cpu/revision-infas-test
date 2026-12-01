@@ -1,10 +1,14 @@
 {
- "v": "8bb8aa7310",
+ "v": "d1de2a5a05",
  "date": "2026-12-01",
- "sig": "9500d1a72bcf9d27bfda8a558ce79ce8c1d5e9d3",
+ "sig": "afbbb3e1d00043d78da6a737c68ba5d89434c2ba",
  "notes": [
   {
-   "t": "Nouvelle mise à jour"
+   "t": "Nouveau : D.E blanc 2 d'Agboville en Médecine"
+  },
+  {
+   "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+   "m": "xmvkq4zed"
   }
  ],
  "mats": {
@@ -42,7 +46,7 @@
   },
   "xmvkq4zed": {
    "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "h": "6a877c35a92e021230a8a102e28cef54601e1d0b"
+   "h": "ce7a4e4b2746819d87b604bd5b7534d6e08008b5"
   },
   "xmvkq53re": {
    "t": "Pharmacologie",
@@ -114,6 +118,19 @@
   }
  },
  "hist": [
+  {
+   "v": "d1de2a5a05",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouveau : D.E blanc 2 d'Agboville en Médecine"
+    },
+    {
+     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+     "m": "xmvkq4zed"
+    }
+   ]
+  },
   {
    "v": "8bb8aa7310",
    "date": "2026-12-01",
@@ -192,15 +209,6 @@
    "notes": [
     {
      "t": "🧮 Calculatrice : corrige un chiffre et revois tes anciens résultats"
-    }
-   ]
-  },
-  {
-   "v": "b7159d3303",
-   "date": "2026-11-29",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
     }
    ]
   }
