@@ -1,10 +1,14 @@
 {
- "v": "c060111513",
+ "v": "85c1685311",
  "date": "2026-12-01",
- "sig": "3bf881cfbb3604a7b06e088a0812f908a15632f7",
+ "sig": "fa79abc5e8ddcc63266ce3f0e6a71f7700961a0f",
  "notes": [
   {
    "t": "Nouvelle mise à jour"
+  },
+  {
+   "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+   "m": "xmvkq4zed"
   }
  ],
  "mats": {
@@ -42,7 +46,7 @@
   },
   "xmvkq4zed": {
    "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "h": "ce7a4e4b2746819d87b604bd5b7534d6e08008b5"
+   "h": "95a121cc2d58f680ef9ae9e10c0a07853c7e5ab9"
   },
   "xmvkq53re": {
    "t": "Pharmacologie",
@@ -114,6 +118,19 @@
   }
  },
  "hist": [
+  {
+   "v": "85c1685311",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    },
+    {
+     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+     "m": "xmvkq4zed"
+    }
+   ]
+  },
   {
    "v": "c060111513",
    "date": "2026-12-01",
@@ -196,15 +213,6 @@
    "notes": [
     {
      "t": "Nouvelle mise à jour"
-    }
-   ]
-  },
-  {
-   "v": "c887d5a3dc",
-   "date": "2026-11-29",
-   "notes": [
-    {
-     "t": "⋮ Nouveau : tes notions, favoris et glossaire dans ton espace"
     }
    ]
   }
