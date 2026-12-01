@@ -1,7 +1,7 @@
 {
- "v": "3d467a5ee3",
+ "v": "c060111513",
  "date": "2026-12-01",
- "sig": "11f9cae14629dc1e9222c5c621ee1ff9994be865",
+ "sig": "3bf881cfbb3604a7b06e088a0812f908a15632f7",
  "notes": [
   {
    "t": "Nouvelle mise à jour"
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "c060111513",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "3d467a5ee3",
    "date": "2026-12-01",
    "notes": [
@@ -196,15 +205,6 @@
    "notes": [
     {
      "t": "⋮ Nouveau : tes notions, favoris et glossaire dans ton espace"
-    }
-   ]
-  },
-  {
-   "v": "e2c803efe5",
-   "date": "2026-11-29",
-   "notes": [
-    {
-     "t": "📘 Nouveau : tes sujets L1 et L2 réunis au même endroit"
     }
    ]
   }
