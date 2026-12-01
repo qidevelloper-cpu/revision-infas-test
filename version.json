@@ -1,7 +1,7 @@
 {
- "v": "1e09586beb",
+ "v": "8bb8aa7310",
  "date": "2026-12-01",
- "sig": "6240f83398734a44ea41aea8d4ed0638db79e103",
+ "sig": "9500d1a72bcf9d27bfda8a558ce79ce8c1d5e9d3",
  "notes": [
   {
    "t": "Nouvelle mise à jour"
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "8bb8aa7310",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "1e09586beb",
    "date": "2026-12-01",
    "notes": [
@@ -192,15 +201,6 @@
    "notes": [
     {
      "t": "Nouvelle mise à jour"
-    }
-   ]
-  },
-  {
-   "v": "5138b656b4",
-   "date": "2026-11-29",
-   "notes": [
-    {
-     "t": "Mes notes : compare tes essais, refais tes erreurs"
     }
    ]
   }
