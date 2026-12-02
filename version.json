@@ -1,14 +1,10 @@
 {
- "v": "85c1685311",
- "date": "2026-12-01",
- "sig": "fa79abc5e8ddcc63266ce3f0e6a71f7700961a0f",
+ "v": "03412b0375",
+ "date": "2026-12-02",
+ "sig": "ce9f0caf07e4b6a178dafb5e4bf5dade2001f187",
  "notes": [
   {
    "t": "Nouvelle mise à jour"
-  },
-  {
-   "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "m": "xmvkq4zed"
   }
  ],
  "mats": {
@@ -119,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "03412b0375",
+   "date": "2026-12-02",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "85c1685311",
    "date": "2026-12-01",
    "notes": [
@@ -201,15 +206,6 @@
   {
    "v": "96d30ed526",
    "date": "2026-11-30",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
-    }
-   ]
-  },
-  {
-   "v": "351930593f",
-   "date": "2026-11-29",
    "notes": [
     {
      "t": "Nouvelle mise à jour"
