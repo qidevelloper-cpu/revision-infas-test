@@ -1,7 +1,7 @@
 {
- "v": "91b42d6485",
- "date": "2026-12-02",
- "sig": "c98f8b44bc26f2b7344e22224af32f298a7dd55b",
+ "v": "b07ec30ac6",
+ "date": "2026-12-04",
+ "sig": "4e9ad144a9f36a06192918866de431ef5ab8e239",
  "notes": [
   {
    "t": "Nouvelle mise à jour"
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "b07ec30ac6",
+   "date": "2026-12-04",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "91b42d6485",
    "date": "2026-12-02",
    "notes": [
@@ -202,19 +211,10 @@
      "t": "Nouvelle mise à jour"
     }
    ]
-  },
-  {
-   "v": "702b9b7f7d",
-   "date": "2026-12-01",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
-    }
-   ]
   }
  ],
  "moteur": 2,
  "format": 2,
  "oblig": 1,
- "auto": 6
+ "auto": 1
 }
