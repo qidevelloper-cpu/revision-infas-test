@@ -1,10 +1,22 @@
 {
- "v": "b07ec30ac6",
- "date": "2026-12-04",
- "sig": "4e9ad144a9f36a06192918866de431ef5ab8e239",
+ "v": "82cba039c6",
+ "date": "2026-12-05",
+ "sig": "d2096439d8d8c34be97c7b8cddcfbe177ddb7c6b",
  "notes": [
   {
    "t": "Nouvelle mise à jour"
+  },
+  {
+   "t": "🔄 Cours mis à jour : Gynéco-Obstétrique",
+   "m": "gyneco"
+  },
+  {
+   "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+   "m": "xmvkq4zed"
+  },
+  {
+   "t": "🔄 Cours mis à jour : Chirurgie 2 — Infectiologie, plaies et brûlures",
+   "m": "xchir2"
   }
  ],
  "mats": {
@@ -14,7 +26,7 @@
   },
   "gyneco": {
    "t": "Gynéco-Obstétrique",
-   "h": "e49ee390477d595fbc7f7829294f0718a35ad112"
+   "h": "d5f3b5ede983a879ac122ad733c567d222ae9cf2"
   },
   "vih": {
    "t": "VIH & traitement ARV",
@@ -42,7 +54,7 @@
   },
   "xmvkq4zed": {
    "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "h": "95a121cc2d58f680ef9ae9e10c0a07853c7e5ab9"
+   "h": "716879c3dec927ab9133d752bab4352c3f2f0e0d"
   },
   "xmvkq53re": {
    "t": "Pharmacologie",
@@ -98,7 +110,7 @@
   },
   "xchir2": {
    "t": "Chirurgie 2 — Infectiologie, plaies et brûlures",
-   "h": "0e6a78be0b9e41aaee49ed56d7ecb11673b750fe"
+   "h": "095cf921062c4bc0abe312de42e0e07e64fda0ce"
   },
   "xmedann": {
    "t": "Médecine — Annales corrigées L3 IDE",
@@ -114,6 +126,27 @@
   }
  },
  "hist": [
+  {
+   "v": "82cba039c6",
+   "date": "2026-12-05",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    },
+    {
+     "t": "🔄 Cours mis à jour : Gynéco-Obstétrique",
+     "m": "gyneco"
+    },
+    {
+     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+     "m": "xmvkq4zed"
+    },
+    {
+     "t": "🔄 Cours mis à jour : Chirurgie 2 — Infectiologie, plaies et brûlures",
+     "m": "xchir2"
+    }
+   ]
+  },
   {
    "v": "b07ec30ac6",
    "date": "2026-12-04",
@@ -196,15 +229,6 @@
   },
   {
    "v": "8bb8aa7310",
-   "date": "2026-12-01",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
-    }
-   ]
-  },
-  {
-   "v": "1e09586beb",
    "date": "2026-12-01",
    "notes": [
     {
