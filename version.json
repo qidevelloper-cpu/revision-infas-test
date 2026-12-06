@@ -1,22 +1,14 @@
 {
- "v": "82cba039c6",
- "date": "2026-12-05",
- "sig": "d2096439d8d8c34be97c7b8cddcfbe177ddb7c6b",
+ "v": "37c0be2cc9",
+ "date": "2026-12-06",
+ "sig": "a8f0ae184f5edf877bceb8a8b743cecc2e89e03f",
  "notes": [
   {
-   "t": "Nouvelle mise à jour"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Gynéco-Obstétrique",
-   "m": "gyneco"
+   "t": "Nouveaux sujets D.E blanc 2026 : Gynéco et SSR/PF de Daloa, Man, Aboisso"
   },
   {
    "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
    "m": "xmvkq4zed"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Chirurgie 2 — Infectiologie, plaies et brûlures",
-   "m": "xchir2"
   }
  ],
  "mats": {
@@ -54,7 +46,7 @@
   },
   "xmvkq4zed": {
    "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "h": "716879c3dec927ab9133d752bab4352c3f2f0e0d"
+   "h": "0a98eb0bfe0e03356c99ae0d9531028fbe8a081d"
   },
   "xmvkq53re": {
    "t": "Pharmacologie",
@@ -126,6 +118,19 @@
   }
  },
  "hist": [
+  {
+   "v": "37c0be2cc9",
+   "date": "2026-12-06",
+   "notes": [
+    {
+     "t": "Nouveaux sujets D.E blanc 2026 : Gynéco et SSR/PF de Daloa, Man, Aboisso"
+    },
+    {
+     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+     "m": "xmvkq4zed"
+    }
+   ]
+  },
   {
    "v": "82cba039c6",
    "date": "2026-12-05",
@@ -226,19 +231,10 @@
      "m": "xmvkq4zed"
     }
    ]
-  },
-  {
-   "v": "8bb8aa7310",
-   "date": "2026-12-01",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
-    }
-   ]
   }
  ],
  "moteur": 2,
  "format": 2,
  "oblig": 1,
- "auto": 1
+ "auto": 5
 }
