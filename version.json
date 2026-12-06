@@ -1,10 +1,10 @@
 {
- "v": "37c0be2cc9",
+ "v": "510f2adc98",
  "date": "2026-12-06",
- "sig": "a8f0ae184f5edf877bceb8a8b743cecc2e89e03f",
+ "sig": "0e60a3024b623f6e55766b0da3ef9f31c9de5310",
  "notes": [
   {
-   "t": "Nouveaux sujets D.E blanc 2026 : Gynéco et SSR/PF de Daloa, Man, Aboisso"
+   "t": "Nouveau sujet D.E blanc 2026 : Gynéco-obstétrique de Bouaké"
   },
   {
    "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
@@ -46,7 +46,7 @@
   },
   "xmvkq4zed": {
    "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "h": "0a98eb0bfe0e03356c99ae0d9531028fbe8a081d"
+   "h": "3e397df32a9b4b7d3c5c2edf1eb1942d0cb1493b"
   },
   "xmvkq53re": {
    "t": "Pharmacologie",
@@ -118,6 +118,19 @@
   }
  },
  "hist": [
+  {
+   "v": "510f2adc98",
+   "date": "2026-12-06",
+   "notes": [
+    {
+     "t": "Nouveau sujet D.E blanc 2026 : Gynéco-obstétrique de Bouaké"
+    },
+    {
+     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+     "m": "xmvkq4zed"
+    }
+   ]
+  },
   {
    "v": "37c0be2cc9",
    "date": "2026-12-06",
@@ -216,19 +229,6 @@
    "notes": [
     {
      "t": "Nouvelle mise à jour"
-    }
-   ]
-  },
-  {
-   "v": "d1de2a5a05",
-   "date": "2026-12-01",
-   "notes": [
-    {
-     "t": "Nouveau : D.E blanc 2 d'Agboville en Médecine"
-    },
-    {
-     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-     "m": "xmvkq4zed"
     }
    ]
   }
