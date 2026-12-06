@@ -1,10 +1,10 @@
 {
- "v": "8e1f874add",
+ "v": "71bdf5f9bf",
  "date": "2026-12-06",
- "sig": "7e0fcaa1800df58db2cb004f7ea2136aa74a2461",
+ "sig": "5a19492fed51c07b492c6fa406610c4137c736ed",
  "notes": [
   {
-   "t": "Nouveau sujet D.E blanc 2026 : SSR / PF de Bouaké"
+   "t": "Nouvelle mise à jour"
   },
   {
    "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
@@ -46,7 +46,7 @@
   },
   "xmvkq4zed": {
    "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "h": "ab01c96c4872a81238da7ff7dccb91341cb3ba65"
+   "h": "1f95da8933f178d435360984f9919c3f88c4542d"
   },
   "xmvkq53re": {
    "t": "Pharmacologie",
@@ -118,6 +118,19 @@
   }
  },
  "hist": [
+  {
+   "v": "71bdf5f9bf",
+   "date": "2026-12-06",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    },
+    {
+     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+     "m": "xmvkq4zed"
+    }
+   ]
+  },
   {
    "v": "8e1f874add",
    "date": "2026-12-06",
@@ -224,15 +237,6 @@
     {
      "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
      "m": "xmvkq4zed"
-    }
-   ]
-  },
-  {
-   "v": "c060111513",
-   "date": "2026-12-01",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
     }
    ]
   }
