@@ -1,10 +1,10 @@
 {
- "v": "510f2adc98",
+ "v": "8e1f874add",
  "date": "2026-12-06",
- "sig": "0e60a3024b623f6e55766b0da3ef9f31c9de5310",
+ "sig": "7e0fcaa1800df58db2cb004f7ea2136aa74a2461",
  "notes": [
   {
-   "t": "Nouveau sujet D.E blanc 2026 : Gynéco-obstétrique de Bouaké"
+   "t": "Nouveau sujet D.E blanc 2026 : SSR / PF de Bouaké"
   },
   {
    "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
@@ -46,7 +46,7 @@
   },
   "xmvkq4zed": {
    "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "h": "3e397df32a9b4b7d3c5c2edf1eb1942d0cb1493b"
+   "h": "ab01c96c4872a81238da7ff7dccb91341cb3ba65"
   },
   "xmvkq53re": {
    "t": "Pharmacologie",
@@ -118,6 +118,19 @@
   }
  },
  "hist": [
+  {
+   "v": "8e1f874add",
+   "date": "2026-12-06",
+   "notes": [
+    {
+     "t": "Nouveau sujet D.E blanc 2026 : SSR / PF de Bouaké"
+    },
+    {
+     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+     "m": "xmvkq4zed"
+    }
+   ]
+  },
   {
    "v": "510f2adc98",
    "date": "2026-12-06",
@@ -216,15 +229,6 @@
   },
   {
    "v": "c060111513",
-   "date": "2026-12-01",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
-    }
-   ]
-  },
-  {
-   "v": "3d467a5ee3",
    "date": "2026-12-01",
    "notes": [
     {
