@@ -1,58 +1,10 @@
 {
- "v": "d8ae2b683b",
- "date": "2026-12-07",
- "sig": "153ddc8fa4c0380cd189849d634410d853c22fe6",
+ "v": "420c4ef3c8",
+ "date": "2026-12-08",
+ "sig": "e874e2dec4e1550f12775fda03dc35b68aa97bf8",
  "notes": [
   {
    "t": "Nouvelle mise à jour"
-  },
-  {
-   "t": "🔄 Cours mis à jour : SONU — Soins obstétricaux et néonatals d’urgence",
-   "m": "sonu"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Gynéco-Obstétrique",
-   "m": "gyneco"
-  },
-  {
-   "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "m": "xmvkq4zed"
-  },
-  {
-   "t": "🔄 Cours mis à jour : SSR · Planification familiale",
-   "m": "xmvkq580o"
-  },
-  {
-   "t": "🔄 Cours mis à jour : SANTE INFANTILE",
-   "m": "xmvkq5cba"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Pédiatrie",
-   "m": "xmvkq5gqn"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Cytologie, Histologie & Myologie",
-   "m": "xmvkq62d4"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Santé publique",
-   "m": "xmvkq66ok"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Tous les sujets prépa D.E",
-   "m": "xprepade"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Réviser les formules",
-   "m": "xformules"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Médecine — Annales corrigées L3 IDE",
-   "m": "xmedann"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Pédiatrie — Exercices & Corrigés",
-   "m": "xpedexo"
   }
  ],
  "mats": {
@@ -162,6 +114,15 @@
   }
  },
  "hist": [
+  {
+   "v": "420c4ef3c8",
+   "date": "2026-12-08",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
   {
    "v": "d8ae2b683b",
    "date": "2026-12-07",
@@ -318,19 +279,9 @@
      "t": "Désormais, les mises à jour arrivent sans interrompre tes révisions"
     }
    ]
-  },
-  {
-   "v": "03412b0375",
-   "date": "2026-12-02",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
-    }
-   ]
   }
  ],
  "moteur": 2,
  "format": 2,
- "oblig": 1,
- "auto": 5
+ "oblig": 1
 }
