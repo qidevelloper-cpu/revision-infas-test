@@ -1,10 +1,10 @@
 {
- "v": "420c4ef3c8",
+ "v": "d5981da6b2",
  "date": "2026-12-08",
- "sig": "e874e2dec4e1550f12775fda03dc35b68aa97bf8",
+ "sig": "833c7302f211b0561dce9f5d2192bc57a82dbbec",
  "notes": [
   {
-   "t": "Nouvelle mise à jour"
+   "t": "Santé infantile (Prépa D.E) : réponses et explications ajoutées"
   }
  ],
  "mats": {
@@ -114,6 +114,15 @@
   }
  },
  "hist": [
+  {
+   "v": "d5981da6b2",
+   "date": "2026-12-08",
+   "notes": [
+    {
+     "t": "Santé infantile (Prépa D.E) : réponses et explications ajoutées"
+    }
+   ]
+  },
   {
    "v": "420c4ef3c8",
    "date": "2026-12-08",
@@ -270,18 +279,10 @@
      "t": "Nouvelle mise à jour"
     }
    ]
-  },
-  {
-   "v": "6a21ab746d",
-   "date": "2026-12-02",
-   "notes": [
-    {
-     "t": "Désormais, les mises à jour arrivent sans interrompre tes révisions"
-    }
-   ]
   }
  ],
  "moteur": 2,
  "format": 2,
- "oblig": 1
+ "oblig": 1,
+ "auto": 5
 }
