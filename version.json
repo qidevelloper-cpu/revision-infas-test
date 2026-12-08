@@ -1,10 +1,18 @@
 {
- "v": "d5981da6b2",
+ "v": "280997475a",
  "date": "2026-12-08",
- "sig": "833c7302f211b0561dce9f5d2192bc57a82dbbec",
+ "sig": "01fa4b6e718688d77fa826d937519e04c54f5083",
  "notes": [
   {
-   "t": "Santé infantile (Prépa D.E) : réponses et explications ajoutées"
+   "t": "Corrections en Chirurgie (Prépa D.E)"
+  },
+  {
+   "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+   "m": "xmvkq4zed"
+  },
+  {
+   "t": "🔄 Cours mis à jour : Tous les sujets prépa D.E",
+   "m": "xprepade"
   }
  ],
  "mats": {
@@ -42,7 +50,7 @@
   },
   "xmvkq4zed": {
    "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "h": "36e3bcb071ed065409655e16d038e3b831a90c11"
+   "h": "295c511386ee1304d4d16ae1824534d32184e22f"
   },
   "xmvkq53re": {
    "t": "Pharmacologie",
@@ -86,7 +94,7 @@
   },
   "xprepade": {
    "t": "Tous les sujets prépa D.E",
-   "h": "a66fa6647628793bcee033d48147084f47f4c5c9"
+   "h": "7aa18db5a990ab158ae950c413b1ac4edf6c3cf7"
   },
   "xformules": {
    "t": "Réviser les formules",
@@ -114,6 +122,23 @@
   }
  },
  "hist": [
+  {
+   "v": "280997475a",
+   "date": "2026-12-08",
+   "notes": [
+    {
+     "t": "Corrections en Chirurgie (Prépa D.E)"
+    },
+    {
+     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+     "m": "xmvkq4zed"
+    },
+    {
+     "t": "🔄 Cours mis à jour : Tous les sujets prépa D.E",
+     "m": "xprepade"
+    }
+   ]
+  },
   {
    "v": "d5981da6b2",
    "date": "2026-12-08",
@@ -265,15 +290,6 @@
   {
    "v": "b07ec30ac6",
    "date": "2026-12-04",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
-    }
-   ]
-  },
-  {
-   "v": "91b42d6485",
-   "date": "2026-12-02",
    "notes": [
     {
      "t": "Nouvelle mise à jour"
