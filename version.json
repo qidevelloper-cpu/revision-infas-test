@@ -1,10 +1,10 @@
 {
- "v": "dbbb4358b9",
+ "v": "a41b7c9edd",
  "date": "2026-12-22",
- "sig": "925deb0b9f8244d897e3c3dce65c2e2699a2beb9",
+ "sig": "8b9bf02323a0d7ba39968a537c663a874e57971c",
  "notes": [
   {
-   "t": "Nouveau : un bouton pour mettre à jour l'appli"
+   "t": "Mises à jour plus légères : moins de données utilisées"
   }
  ],
  "mats": {
@@ -114,6 +114,15 @@
   }
  },
  "hist": [
+  {
+   "v": "a41b7c9edd",
+   "date": "2026-12-22",
+   "notes": [
+    {
+     "t": "Mises à jour plus légères : moins de données utilisées"
+    }
+   ]
+  },
   {
    "v": "dbbb4358b9",
    "date": "2026-12-22",
@@ -256,19 +265,6 @@
    "notes": [
     {
      "t": "Nouveau sujet D.E blanc 2026 : Gynéco-obstétrique de Bouaké"
-    },
-    {
-     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-     "m": "xmvkq4zed"
-    }
-   ]
-  },
-  {
-   "v": "37c0be2cc9",
-   "date": "2026-12-06",
-   "notes": [
-    {
-     "t": "Nouveaux sujets D.E blanc 2026 : Gynéco et SSR/PF de Daloa, Man, Aboisso"
     },
     {
      "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",

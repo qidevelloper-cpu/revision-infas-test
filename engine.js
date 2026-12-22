@@ -65,7 +65,7 @@ const RIERR=(function(){
    (wa?'<a id="risecoursW" href="'+esc(wa)+'" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;max-width:420px;background:#fff;color:#1a7f50;font-weight:600;font-size:16px;border:2px solid #cdebd9;border-radius:18px;padding:14px;margin-top:12px;text-decoration:none">💬 '+esc(tx('err.prevenir',"Ça recommence ? Prévenir l'administrateur"))+'</a>':'')+
    (c?'<div style="font-size:13px;color:#8a9692;margin-top:18px">'+esc(tx('err.code',"Code à donner à l'administrateur :"))+' <b>'+esc(c)+'</b></div>':'');
   (document.body||document.documentElement).appendChild(o);
-  o.querySelector('#risecoursR').onclick=()=>{try{location.reload()}catch(e){}};
+  o.querySelector('#risecoursR').onclick=()=>{try{if(window.__riReparer)window.__riReparer();else location.reload()}catch(e){location.reload()}};   /* page abîmée : relue en ligne */
   const w=o.querySelector('#risecoursW');if(w)w.onclick=()=>{try{RIC.track('contact_admin',{motif:'erreur',code:c})}catch(e){}};
   setTimeout(envoyer,0)}catch(e){}}
  window.addEventListener('error',ev=>{const x=noter('page',ev.error||ev.message);verifier(1500,x)});
@@ -76,7 +76,7 @@ const RIERR=(function(){
 })();
 window.RIERR=RIERR;
 const DATA0=window.__APPDATA||JSON.parse($('#app-data').textContent);
-const EMB=JSON.parse(($('#app-edits')||{}).textContent||'{}');
+const EMB=JSON.parse(($('#app-edits')||{}).textContent||'{}');if(EMB.content&&EMB.content.qx){if(!window.__CORRQ)throw new Error('fichier des corrections manquant (x-corr.js)');EMB.content=Object.assign({},EMB.content,window.__CORRQ);delete EMB.content.qx}
 const META=Object.assign({appId:'revInfas',brand:['RÉVISION','INFAS'],welcome:'Bienvenue',tagline:'En marche vers la maîtrise et l’excellence',signature:'Créé par <b>Daniel Noufe</b> · INFAS',title:'Révision INFAS',defaultPalette:0,sujet:50},DATA0.meta||{});
 const APPID=META.appId, SKEY=APPID+'_progress_v1', EKEY=APPID+'_edits_v1', HKEY=APPID+'_edits_hist_v1';
 /* numéros (Studio RI, lot 2B étape 1) : version du moteur = ce qu'il sait lire ; FORMAT_MAX = format de configuration le plus récent qu'il lit */
