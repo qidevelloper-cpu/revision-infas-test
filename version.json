@@ -1,10 +1,10 @@
 {
- "v": "f2c8ef1d92",
+ "v": "272dfe26b3",
  "date": "2026-12-22",
- "sig": "3dccae44b3803bbdf2014ceff85200e08b4e8ae8",
+ "sig": "83a390d0505190bc6defe3c8942f4d4f2e619eeb",
  "notes": [
   {
-   "t": "Nouveau look : accueil plus court, 17 couleurs au choix et messages de motivation"
+   "t": "Le cours complet est maintenant directement dans chaque matière"
   }
  ],
  "mats": {
@@ -114,6 +114,15 @@
   }
  },
  "hist": [
+  {
+   "v": "272dfe26b3",
+   "date": "2026-12-22",
+   "notes": [
+    {
+     "t": "Le cours complet est maintenant directement dans chaque matière"
+    }
+   ]
+  },
   {
    "v": "f2c8ef1d92",
    "date": "2026-12-22",
@@ -250,23 +259,9 @@
      "m": "xpedexo"
     }
    ]
-  },
-  {
-   "v": "71bdf5f9bf",
-   "date": "2026-12-06",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
-    },
-    {
-     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-     "m": "xmvkq4zed"
-    }
-   ]
   }
  ],
  "moteur": 2,
  "format": 2,
- "oblig": 1,
- "auto": 1
+ "auto": 4
 }
