@@ -1,10 +1,10 @@
 {
- "v": "a41b7c9edd",
+ "v": "4b997d24e1",
  "date": "2026-12-22",
- "sig": "8b9bf02323a0d7ba39968a537c663a874e57971c",
+ "sig": "e5afbd14904b1651599d243c0980a15d0798d364",
  "notes": [
   {
-   "t": "Mises à jour plus légères : moins de données utilisées"
+   "t": "Nouveau look : accueil plus court, 17 couleurs au choix et messages de motivation"
   }
  ],
  "mats": {
@@ -114,6 +114,15 @@
   }
  },
  "hist": [
+  {
+   "v": "4b997d24e1",
+   "date": "2026-12-22",
+   "notes": [
+    {
+     "t": "Nouveau look : accueil plus court, 17 couleurs au choix et messages de motivation"
+    }
+   ]
+  },
   {
    "v": "a41b7c9edd",
    "date": "2026-12-22",
@@ -252,19 +261,6 @@
    "notes": [
     {
      "t": "Nouveau sujet D.E blanc 2026 : SSR / PF de Bouaké"
-    },
-    {
-     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-     "m": "xmvkq4zed"
-    }
-   ]
-  },
-  {
-   "v": "510f2adc98",
-   "date": "2026-12-06",
-   "notes": [
-    {
-     "t": "Nouveau sujet D.E blanc 2026 : Gynéco-obstétrique de Bouaké"
     },
     {
      "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
