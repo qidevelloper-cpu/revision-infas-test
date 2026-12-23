@@ -313,8 +313,12 @@ function battrs(b){const sv=shapeVars(b.shape);return Object.keys(sv.a).map(k=>'
 function go(v,c={},push=true){if(VIEW==='appview')closeApp();if(push&&VIEW){VSTACK.push({v:VIEW,c:ctx,y:window.scrollY});try{history.pushState({pt:VSTACK.length},'')}catch(e){}}VIEW=v;ctx=c;DRAWER=false;if(MATSC.includes(v))PANE=true;render();window.scrollTo(0,c.y||0)}
 function back(){render._dir='back';const p=VSTACK.pop();if(VIEW==='appview')closeApp();if(!p){VIEW='home';ctx={};PANE=false;render();return}VIEW=p.v;ctx=p.c;if(VIEW==='home')PANE=false;render();setTimeout(()=>window.scrollTo(0,p.y||0),0)}
 function tab(v){VSTACK=[];PANE=false;go(v,{},false)}
-/* fenêtres Premium : le bouton Retour du téléphone les ferme sans quitter l'écran dessous */
-function retourFenetre(){const f=document.getElementById('riof')||document.getElementById('ricode')||document.getElementById('ripay');if(!f)return false;const reste=f.__retour?f.__retour():(f.remove(),false);if(reste||VSTACK.length)try{history.pushState({pt:VSTACK.length||1},'')}catch(e){}return true}
+/* bouton Retour du téléphone : ferme la fenêtre du dessus sans quitter l'écran dessous. On passe par la fermeture prévue par chaque
+   fenêtre (toucher le fond, sinon Annuler / Fermer / Plus tard) ; une fenêtre qui n'en a pas demande une réponse : elle reste ouverte */
+function retourFenetre(){const L=document.querySelectorAll('.pmod'),f=L[L.length-1];if(!f)return false;
+ if(f.__retour)f.__retour();else{const ici=()=>document.body.contains(f);f.click();
+  if(ici()){const b=[...f.querySelectorAll('button')].reverse().find(x=>/^\W*(Annuler|Fermer|Plus tard|Non|Retour|Continuer mon sujet|Rester|OK\b|Compris|J’ai compris|D’accord)/i.test(x.textContent.trim()));if(b)b.click()}}
+ if(document.body.contains(f)||VSTACK.length)try{history.pushState({pt:VSTACK.length||1},'')}catch(e){}return true}
 window.addEventListener('popstate',()=>{if(retourFenetre())return;{const co=document.getElementById('calc-ov');if(co&&!co.classList.contains('hidden')){co.classList.add('hidden');try{history.pushState({pt:1},'')}catch(e){}return}if(document.getElementById('gs')){gsClose();return}const rk=document.getElementById('rkup');if(rk){rk.remove();try{history.pushState({pt:1},'')}catch(e){}return}}if(VIEW==='appview'){try{history.pushState({pt:1},'')}catch(e){}leaveApp();return}if(VSTACK.length)back();else if(VIEW!=='home'&&S&&S.onb)tab('home')});
 const MATSC=['matiere','sujets','resumes','heures','examcfg','diff','result','flashcfg'];let PANE=false;
 const CONTSC=MATSC.concat(['quiz','exam','flash']);let DRAWER=false;
@@ -2484,7 +2488,7 @@ const FIL_APPLI={xmvkq4zed:'cn25'};
 function filPont(){var P=window.parent;function pose(){var o=window.startSession;if(typeof o!=='function'||o.__ri)return;
   var f=function(opts){try{var ids=((opts&&opts.questions)||[]).map(function(q){return q&&q.id});if(P&&P.riFilAppli&&P.riFilAppli(window,ids,(opts&&opts.title)||''))return}catch(e){}return o.apply(this,arguments)};f.__ri=1;window.startSession=f;
   /* plan Standard : la recherche de l'appli montre les questions, pas leurs réponses */
-  var rs=window.renderSearchResults;if(typeof rs==='function')window.renderSearchResults=function(){var x=rs.apply(this,arguments);try{if(P&&P.riPlanLibre&&P.riPlanLibre())document.querySelectorAll('.sr-answer').forEach(function(e){e.textContent='🔒 Réponse dans le sujet'})}catch(e){}return x}}
+  var rs=window.renderSearchResults;if(typeof rs==='function')window.renderSearchResults=function(){var x=rs.apply(this,arguments);try{if(P&&P.riPlanLibre&&P.riPlanLibre())document.querySelectorAll('.sr-answer').forEach(function(e){e.textContent='🔒 Réponse dans le sujet'})}catch(e){try{P.RIERR.noter('cn:recherche',e)}catch(z){}}return x}}
  document.addEventListener('DOMContentLoaded',pose);setTimeout(pose,0);setInterval(pose,1500)}
 const _appExtraFil=appExtra;appExtra=function(m){const r=_appExtraFil.apply(this,arguments);if(m&&FIL_APPLI[m.src]&&typeof PROGMAP!=='undefined'&&PROGMAP[FIL_APPLI[m.src]])r.js+='<script>('+filPont.toString()+')()<'+'/script>';return r};
 window.riFilAppli=function(win,ids,titre){const mid=VIEW==='appview'&&ctx&&ctx.id;const m=mid&&MATI[mid];const a=m&&FIL_APPLI[m.src]&&PROGMAP[FIL_APPLI[m.src]];if(!a)return false;
@@ -2821,7 +2825,13 @@ const RIC={
   if(/Signups not allowed|signup is disabled/i.test(m))return'Les inscriptions sont fermées pour le moment.';
   if(/Failed to fetch|NetworkError|Load failed/i.test(m))return'Pas de connexion internet.';
   return m}
- async function authCall(path,body,tok){const h=H();if(tok)h.Authorization='Bearer '+tok;const r=await fetch(RIC.url+'/auth/v1/'+path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||j.error||('erreur '+r.status));return j}
+ /* délai maximal d'un appel : 15 s, plus le temps d'envoyer un gros contenu (photo, vocal). Sans lui, un réseau figé laisse un bouton bloqué */
+ const DELAI=15000;
+ async function fetchDelai(url,o){const c=typeof AbortController==='function'?new AbortController():null;let t=0;
+  const trop=new Promise((_,ko)=>{t=setTimeout(()=>{ko(new Error('Réseau trop lent'));if(c)c.abort()},(RIC.delai||DELAI)+String((o&&o.body)||'').length/8)});
+  const lire=fetch(url,c?Object.assign({signal:c.signal},o):o).then(async x=>({ok:x.ok,status:x.status,texte:await x.text()}));lire.catch(()=>{});
+  try{return await Promise.race([lire,trop])}finally{clearTimeout(t)}}
+ async function authCall(path,body,tok){const h=H();if(tok)h.Authorization='Bearer '+tok;const r=await fetchDelai(RIC.url+'/auth/v1/'+path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});let j={};try{j=JSON.parse(r.texte)||{}}catch(e){}if(!r.ok)throw new Error(j.msg||j.error_description||j.message||j.error||('erreur '+r.status));return j}
  function keepSession(j,email){if(!j||!j.access_token)return false;RIC.session={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),email:(j.user&&j.user.email)||email||(RIC.session&&RIC.session.email)||''};LS.set(SK,RIC.session);return true}
  /* compte invité : créé en coulisse avec le nom de l'élève (connexion anonyme Supabase), sans Google ni e-mail */
  RIC.estAnon=function(){try{const t=RIC.session&&RIC.session.access_token;if(!t)return false;return!!JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))))).is_anonymous}catch(e){return false}};
@@ -2833,7 +2843,7 @@ const RIC={
  async function token(){const s=RIC.session;if(!s)return null;if(s.expires_at*1000-Date.now()>60e3)return s.access_token;if(!navigator.onLine)return null;
   try{const j=await authCall('token?grant_type=refresh_token',{refresh_token:s.refresh_token});keepSession(j,s.email);return RIC.session.access_token}
   catch(e){if(/invalid|expired|not found|revoked/i.test(e.message))logoutLocal();return null}}
- RIC.rpc=async function(fn,args){const t=await token();if(!t)throw new Error('Session expirée');const r=await fetch(RIC.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign(H(),{Authorization:'Bearer '+t}),body:JSON.stringify(args||{})});const x=await r.text();if(!r.ok)throw new Error(x.slice(0,200));return x?JSON.parse(x):null};
+ RIC.rpc=async function(fn,args){const t=await token();if(!t)throw new Error('Session expirée');const r=await fetchDelai(RIC.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign(H(),{Authorization:'Bearer '+t}),body:JSON.stringify(args||{})});const x=r.texte;if(!r.ok)throw new Error(x.slice(0,200));return x?JSON.parse(x):null};
  function devName(){const u=navigator.userAgent||'';const m=u.match(/;\s*([^;()]+?)\s+Build\//)||u.match(/(iPhone|iPad|Android|Windows|Macintosh|Linux)/);return(m?m[1]:'Appareil').trim().slice(0,40)}
  RIC.syncCompte=async function(){if(!RIC.session||RIC.off()||!navigator.onLine)return;
   try{if(!RIC.session.email){const t=await token();if(t){const u=await authCall('user',null,t);RIC.session.email=u.email||'';LS.set(SK,RIC.session)}}
@@ -2907,12 +2917,19 @@ const RIC={
  RIC.contact=function(){const c=RIC.cfg.paiement||{};return String(c.contact||ADMIN_WA||(c.numeros&&(c.numeros.wave||c.numeros.orange||c.numeros.mtn||c.numeros.moov))||'').replace(/[^0-9+]/g,'')};
  RIC.waAdmin=function(texte){let n=RIC.contact().replace(/^\+/,'');if(!n)return'';if(/^0\d{9}$/.test(n))n='225'+n;else if(/^\d{8,10}$/.test(n)&&!/^225/.test(n))n='225'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(texte)};
  const RAISON_CODE={format:'Ce code n’a pas la bonne forme. Vérifie chaque caractère.',expire:'Ce code n’est plus valable : sa date limite est passée.',complet:'Ce code a déjà été activé par le nombre maximal de personnes.',inconnu:'Ce code n’existe pas ou a été annulé. Vérifie chaque caractère.',deja:'Ce code a déjà été utilisé par un autre compte.',deja_toi:'Tu as déjà utilisé ce code : ton accès Premium est actif.',trop:'Trop d’essais : réessaie dans une heure.',connexion:'Connecte-toi d’abord à ton compte.',compte:'Ton compte ne permet pas d’activer un code. Écris à l’administrateur.'};
- const anonErr=e=>/anonymous|disabled|not allowed|Signups/i.test(String(e&&e.message))?'L’activation sans compte n’est pas encore ouverte : connecte-toi avec Google pour l’instant.':/Failed to fetch|NetworkError|Load failed/i.test(String(e&&e.message))?'Pas de connexion : réessaie dans un instant.':'Impossible de créer ton accès : écris à l’administrateur.';
+ const LENT='Réseau trop lent : rien n’est perdu, touche « Activer » encore une fois.';
+ const anonErr=e=>/trop lent/.test(String(e&&e.message))?LENT:/anonymous|disabled|not allowed|Signups/i.test(String(e&&e.message))?'L’activation sans compte n’est pas encore ouverte : connecte-toi avec Google pour l’instant.':/Failed to fetch|NetworkError|Load failed/i.test(String(e&&e.message))?'Pas de connexion : réessaie dans un instant.':'Impossible de créer ton accès : écris à l’administrateur.';
  /* rend '' si le code est accepté, sinon le message à montrer */
  RIC.activerCode=async function(v,nom){try{let r;try{r=await RIC.rpc('utiliser_code',{p_code:v,p_nom:nom})}catch(e){if(!/function|PGRST202|404/.test(String(e&&e.message)))throw e;r=await RIC.rpc('utiliser_code',{p_code:v})}
+   /* le serveur dit « déjà utilisé par toi » : la 1re réponse s'est perdue (4G). On relit le compte au lieu de laisser l'élève bloqué */
+   if(r&&!r.ok&&r.raison==='deja_toi'){const t0=Date.now();await RIC.syncCompte();
+    if(RIC.isPremium()){if(typeof render==='function')render();toast('⭐ Ton accès Premium est actif');return ''}
+    return RIC.statut&&RIC.statut.t>=t0?'Tu as déjà utilisé ce code et sa durée est terminée.':'Ton code est bien enregistré, mais la connexion a coupé. Touche « Activer » encore une fois.'}
    if(!r||!r.ok)return RAISON_CODE[r&&r.raison]||'Code refusé.';
-   track('code_active',{plan:r.plan});try{await RIC.syncCompte()}catch(e){}if(typeof render==='function')render();toast(`⭐ Premium activé : ${r.plan||'pass'} jusqu’au ${new Date(r.fin).toLocaleDateString('fr-FR')}`);return ''}
-  catch(e){return /function|404|PGRST/.test(String(e&&e.message))?'L’activation par code n’est pas encore ouverte.':'Pas de connexion : réessaie dans un instant.'}};
+   track('code_active',{plan:r.plan});
+   if(r.fin&&new Date(r.fin)>new Date()){RIC.statut=Object.assign({},RIC.statut,{premium_fin:r.fin,t:Date.now()});LS.set(STK,RIC.statut)}   /* l'accès s'ouvre avec la réponse du serveur, sans attendre la relecture du compte */
+   RIC.syncCompte();if(typeof render==='function')render();toast(`⭐ Premium activé : ${r.plan||'pass'} jusqu’au ${new Date(r.fin).toLocaleDateString('fr-FR')}`);return ''}
+  catch(e){return /trop lent/.test(String(e&&e.message))?LENT:/function|404|PGRST/.test(String(e&&e.message))?'L’activation par code n’est pas encore ouverte.':'Pas de connexion : réessaie dans un instant.'}};
  RIC.codeForme=v=>String(v||'').replace(/[^0-9a-z]/gi,'').length<4?RAISON_CODE.format:'';RIC.codeAnonErr=anonErr;
  RIC.code=function(planId){let o=$('#ricode');if(o)o.remove();o=document.createElement('div');o.id='ricode';o.className='pmod';document.body.appendChild(o);
   const st=RIC.statut||{},nom=[st.prenom,st.nom].filter(Boolean).join(' ')||(S&&S.name)||'',P=(RIC.cfg.plans||[]).find(p=>p.id===planId);
@@ -3398,12 +3415,13 @@ function sujPrefixe(mid){const m=MATI[mid];return(m&&m.sujPrefixe)||SUJ_PREFIXE[
 (function(){if(typeof appExtra!=='function'||typeof startFil!=='function')return;
  const estExo=src=>/const QCM_DATA\s*=/.test(src)&&/const QCD_DATA\s*=/.test(src)&&/const QROC_DATA\s*=/.test(src)&&/function poolFor\(/.test(src)&&/function startSession\(/.test(src);
  function exoPont(){var P=window.parent;function pose(){var o=window.startSession;if(typeof o!=='function'||o.__ri)return;
-   function libre(){try{return P&&P.riPlanLibre?P.riPlanLibre():0}catch(e){return 0}}   /* plan Standard : nombre de questions gratuites, 0 si rien n'est limité */
+   var der=0;function noter(ou,e){try{P.RIERR.noter('exo:'+ou,e)}catch(x){}}
+   function libre(){try{der=P&&P.riPlanLibre?P.riPlanLibre():0}catch(e){noter('limite',e)}return der}   /* plan Standard : nombre de questions gratuites, 0 si rien n'est limité ; en cas d'erreur, la dernière limite connue */
    function gratuites(k){return poolFor(k==='mixed'?'qcm':k).filter(function(q){return k==='qroc'||q.answer}).slice(0,libre())}   /* toujours les mêmes, par rubrique */
-   function verrou(nom,titre,ok){var g=window[nom];if(typeof g!=='function')return;window[nom]=function(){var a=arguments,t=this;if(!libre()||(ok&&ok.apply(t,a)))return g.apply(t,a);P.riPlanAppli(titre,function(){try{g.apply(t,a)}catch(e){}})}}
+   function verrou(nom,titre,ok){var g=window[nom];if(typeof g!=='function')return;window[nom]=function(){var a=arguments,t=this;if(!libre()||(ok&&ok.apply(t,a)))return g.apply(t,a);P.riPlanAppli(titre,function(){try{g.apply(t,a)}catch(e){noter(nom,e)}})}}
    verrou('goCase','Étude de cas · Premium');verrou('goCorr','Réponses corrigées · Premium');
    verrou('toggleSearchResult','Corrigé de la question · Premium',function(key){var p=String(key).split('-');return !!state.searchExpanded[key]||gratuites(p[0]).some(function(q){return String(q.id)===p[1]})});
-   var h0=window.renderHome;window.renderHome=function(){var x=h0.apply(this,arguments);try{var n=libre();if(n)document.querySelectorAll('.mode-card').forEach(function(c){var t=c.querySelector('h3');if(!t||t.querySelector('.ri-ex5'))return;var cas=/goCase/.test(c.getAttribute('onclick')||''),b=document.createElement('span');b.className='ri-ex5';b.textContent=cas?'🔒 Premium':'🎁 '+n+' gratuites';b.style.cssText='display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:800;white-space:nowrap;'+(cas?'background:#FFE9B0;color:#5A4300':'background:#DCF5E6;color:#0B5A32');t.appendChild(b)})}catch(e){}return x};
+   var h0=window.renderHome;window.renderHome=function(){var x=h0.apply(this,arguments);try{var n=libre();if(n)document.querySelectorAll('.mode-card').forEach(function(c){var t=c.querySelector('h3');if(!t||t.querySelector('.ri-ex5'))return;var cas=/goCase/.test(c.getAttribute('onclick')||''),b=document.createElement('span');b.className='ri-ex5';b.textContent=cas?'🔒 Premium':'🎁 '+n+' gratuites';b.style.cssText='display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:800;white-space:nowrap;'+(cas?'background:#FFE9B0;color:#5A4300':'background:#DCF5E6;color:#0B5A32');t.appendChild(b)})}catch(e){noter('étiquettes',e)}return x};
    var f=function(){var r=o.apply(this,arguments);try{if(state&&(state.screen==='quiz'||state.screen==='flash')&&state.queue&&state.queue.length){
      var G=libre()?gratuites(state.sessionKind):[];if(G.length)state.queue=G.concat(state.queue.filter(function(q){return !G.some(function(g){return g.id===q.id&&(g._k||'')===(q._k||'')})&&!(state.sessionKind==='mixed'&&q._k==='qcm'&&G.some(function(g){return g.id===q.id}))})).map(function(q){return state.sessionKind==='mixed'&&!q._k?Object.assign({},q,{_k:'qcm'}):q});
      var n1=QCM_DATA.length,n2=n1+QCD_DATA.length;
@@ -3411,8 +3429,8 @@ function sujPrefixe(mid){const m=MATI[mid];return(m&&m.sujPrefixe)||SUJ_PREFIXE[
       return{k:k,id:it.id,i:j<0?-1:(k==='qcm'?0:k==='qcd'?n1:n2)+j,t:it.stem||it.question_clean||''}});
      var lab={qcm:'QCM',qcd:'QCD — Vrai / Faux',mixed:'QCM + QCD',qroc:'QROC'}[state.sessionKind]||'';
      if(P&&P.riFilExo&&P.riFilExo(window,L,lab,typeof STORAGE_KEY==='string'?STORAGE_KEY:'',G.length)){state.screen='config';render()}
-     else if(G.length){state.queue=state.queue.slice(0,G.length);render()}}}catch(e){}return r};   /* quiz de l'appli gardé (texte différent) : lui aussi s'arrête aux questions gratuites */
-   f.__ri=1;window.startSession=f;try{if(libre()&&state.screen==='home')render()}catch(e){}}
+     else if(G.length){state.queue=state.queue.slice(0,G.length);render()}}}catch(e){noter('séance',e);var n=libre();if(n&&state&&state.queue&&state.queue.length>n){state.queue=state.queue.slice(0,n);render()}}return r};   /* quiz de l'appli gardé (texte différent) : lui aussi s'arrête aux questions gratuites */
+   f.__ri=1;window.startSession=f;try{if(libre()&&state.screen==='home')render()}catch(e){noter('accueil',e)}}
   document.addEventListener('DOMContentLoaded',pose);setTimeout(pose,0);setInterval(pose,1500)}
  const nrm=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,40);
  window.riFilExo=function(win,L,lab,cle,nLib){const mid=VIEW==='appview'&&ctx&&ctx.id,m=mid&&MATI[mid];if(!m||!Array.isArray(L)||!L.length)return false;
@@ -5453,7 +5471,7 @@ window.RICOUL=RICOUL;
  const nb=()=>{const c=OF.cfg();return Math.max(0,parseInt(c&&c.gratuites,10)||0)};
  const actif=()=>!RIC.off()&&OF.actif()&&nb()>0&&!RIC.isPremium();
  /* 0 si le plan ne s'applique pas à cet élève, sinon le nombre de questions gratuites par sujet */
- RIC.planLibre=()=>{try{return actif()?nb():0}catch(e){return 0}};
+ let dern=0;RIC.planLibre=()=>{try{dern=actif()?nb():0}catch(e){RIERR.noter('plan standard:limite',e)}return dern};
  const f=()=>(OF.cfg()||{}).f||{};
  const nc=id=>typeof isNC==='function'&&isNC(QI[id]);
 
