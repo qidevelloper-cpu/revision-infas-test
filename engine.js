@@ -2521,11 +2521,18 @@ const _recFil=rec;rec=function(q,ok){const r=_recFil.apply(this,arguments);try{c
 let NCA={},NCB={};
 const isNC=q=>!!(q&&q.nc&&!((q.t==='qcm'&&q.a!=null&&q.a>=0&&(q.o||[]).length>1)||(q.t==='vf'&&(q.v===0||q.v===1))||(q.t==='open'&&q.r)));
 function ncEdit(q){const c=E.content||{};return c.q&&c.q[q.id]?Object.assign({},q,c.q[q.id],{id:q.id,m:q.m,c:q.c}):q}
+/* correction partielle (réponse, explication, énoncé…) d'une question de plus.fix : posée par-dessus ses propositions. Avant le 23/12/2026,
+   une question corrigée perdait ses cases à cocher et montrait l'ancienne réponse */
+function fixCorrige(q,c){Object.keys(c).forEach(k=>{if(k.startsWith('__')||k==='a'||k==='am')return;if(c[k]==null)delete q[k];else q[k]=c[k]});
+ if(!('a' in c)&&!('am' in c))return;const L=Array.isArray(c.am)&&c.am.length?c.am.slice():null;
+ if(c.a!=null)q.a=c.a;else if(L)q.a=L[0];
+ if(L)q.am=L;else delete q.am}
 const _applyContentNC=applyContent;applyContent=function(){_applyContentNC.apply(this,arguments);NCA={};NCB={};const del=new Set((E.content||{}).qDel||[]);
  /* questions corrigées depuis l'appli d'origine (plus.fix : n° → champs ; ex. QCM / QCD de la Correction nationale importés en questions
-    ouvertes) ; une modification faite dans le Studio reste prioritaire */
- const cq=(E.content||{}).q||{};MAT.forEach(m=>{const P=plusOf(m.id);if(!P||!P.fix)return;Object.keys(P.fix).forEach(n=>{const id=m.id+'.'+n,q=QI[id];if(!q||cq[id])return;
-  Object.assign(q,{r:undefined,acc:undefined,a:undefined,am:undefined,v:undefined},P.fix[n]);['r','acc','a','am','v'].forEach(k=>{if(q[k]===undefined)delete q[k]})})});
+    ouvertes) ; une question entièrement réécrite dans le Studio (type choisi) reste prioritaire */
+ const cq=(E.content||{}).q||{};MAT.forEach(m=>{const P=plusOf(m.id);if(!P||!P.fix)return;Object.keys(P.fix).forEach(n=>{const id=m.id+'.'+n,q=QI[id],c=cq[id];if(!q||(c&&(c.t||c.r!=null)))return;
+  Object.assign(q,{r:undefined,acc:undefined,a:undefined,am:undefined,v:undefined},P.fix[n]);if(c)fixCorrige(q,c);
+  ['r','acc','a','am','v'].forEach(k=>{if(q[k]===undefined)delete q[k]})})});
  MAT.forEach(m=>{const P=plusOf(m.id);if(P&&P.prep&&del.size)P.prep.sujets.forEach(s=>{if(s.ids)s.ids=s.ids.filter(id=>!del.has(id))});if(!P||!Array.isArray(P.nc))return;P.nc.forEach((x,j)=>{const id=m.id+'.h'+j,an=m.id+'.'+x.a,A=QI[an];if(del.has(id)||!A)return;
   const q=Object.assign({},x,{id,m:m.id,c:A.c});delete q.a;delete q.av;QI[id]=ncEdit(q);const T=x.av?NCB:NCA;(T[an]=T[an]||[]).push(id)})})};
 /* sujet ou chapitre affiché en entier : les questions hors cours reprennent leur place ; ailleurs (tirages, examens) : retirées */

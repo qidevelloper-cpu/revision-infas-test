@@ -1,10 +1,10 @@
 {
- "v": "d28d153d1c",
+ "v": "577dc85582",
  "date": "2026-12-23",
- "sig": "69ce9b2af17261b49890a8ca60545cf7769d6c13",
+ "sig": "856464c8894620b3e984db48dc9d1c933053c9aa",
  "notes": [
   {
-   "t": "Nouvelle mise à jour"
+   "t": "Agrandis le texte avec A+ dans tes sujets"
   },
   {
    "t": "🔄 Cours mis à jour : Chirurgie ",
@@ -54,7 +54,7 @@
   },
   "xmvkq4zed": {
    "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "h": "ed425cefb9c9670de5220cd54671cc784d007480"
+   "h": "8ec6b4fe5ff57953c6c873b19a7a17aadf2b9efd"
   },
   "xmvkq53re": {
    "t": "Pharmacologie",
@@ -127,11 +127,11 @@
  },
  "hist": [
   {
-   "v": "d28d153d1c",
+   "v": "577dc85582",
    "date": "2026-12-23",
    "notes": [
     {
-     "t": "Nouvelle mise à jour"
+     "t": "Agrandis le texte avec A+ dans tes sujets"
     },
     {
      "t": "🔄 Cours mis à jour : Chirurgie ",
@@ -240,5 +240,5 @@
  "moteur": 2,
  "format": 2,
  "oblig": 1,
- "auto": 6
+ "auto": 5
 }
