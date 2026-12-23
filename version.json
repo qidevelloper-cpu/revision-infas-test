@@ -1,22 +1,10 @@
 {
- "v": "577dc85582",
+ "v": "e9e2d8de8a",
  "date": "2026-12-23",
- "sig": "856464c8894620b3e984db48dc9d1c933053c9aa",
+ "sig": "bc4fb9573a0855e6d1c6b7d8d5c7ab7bfa428a9f",
  "notes": [
   {
-   "t": "Agrandis le texte avec A+ dans tes sujets"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Chirurgie ",
-   "m": "chir"
-  },
-  {
-   "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "m": "xmvkq4zed"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Tous les sujets prépa D.E",
-   "m": "xprepade"
+   "t": "Joyeuses fêtes ! Nouveau décor et sujets rangés par licence"
   }
  ],
  "mats": {
@@ -127,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "e9e2d8de8a",
+   "date": "2026-12-23",
+   "notes": [
+    {
+     "t": "Joyeuses fêtes ! Nouveau décor et sujets rangés par licence"
+    }
+   ]
+  },
+  {
    "v": "577dc85582",
    "date": "2026-12-23",
    "notes": [
@@ -226,19 +223,9 @@
      "m": "xprepade"
     }
    ]
-  },
-  {
-   "v": "d5981da6b2",
-   "date": "2026-12-08",
-   "notes": [
-    {
-     "t": "Santé infantile (Prépa D.E) : réponses et explications ajoutées"
-    }
-   ]
   }
  ],
  "moteur": 2,
  "format": 2,
- "oblig": 1,
- "auto": 5
+ "auto": 4
 }
