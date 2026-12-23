@@ -1,10 +1,10 @@
 {
- "v": "272dfe26b3",
- "date": "2026-12-22",
- "sig": "83a390d0505190bc6defe3c8942f4d4f2e619eeb",
+ "v": "45d60515fc",
+ "date": "2026-12-23",
+ "sig": "e1b525f456c1c9ab2a61f409709a6953b3688dbb",
  "notes": [
   {
-   "t": "Le cours complet est maintenant directement dans chaque matière"
+   "t": "Nouvelle mise à jour"
   }
  ],
  "mats": {
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "45d60515fc",
+   "date": "2026-12-23",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "272dfe26b3",
    "date": "2026-12-22",
    "notes": [
@@ -202,66 +211,10 @@
      "t": "Nouvelle mise à jour"
     }
    ]
-  },
-  {
-   "v": "d8ae2b683b",
-   "date": "2026-12-07",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
-    },
-    {
-     "t": "🔄 Cours mis à jour : SONU — Soins obstétricaux et néonatals d’urgence",
-     "m": "sonu"
-    },
-    {
-     "t": "🔄 Cours mis à jour : Gynéco-Obstétrique",
-     "m": "gyneco"
-    },
-    {
-     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-     "m": "xmvkq4zed"
-    },
-    {
-     "t": "🔄 Cours mis à jour : SSR · Planification familiale",
-     "m": "xmvkq580o"
-    },
-    {
-     "t": "🔄 Cours mis à jour : SANTE INFANTILE",
-     "m": "xmvkq5cba"
-    },
-    {
-     "t": "🔄 Cours mis à jour : Pédiatrie",
-     "m": "xmvkq5gqn"
-    },
-    {
-     "t": "🔄 Cours mis à jour : Cytologie, Histologie & Myologie",
-     "m": "xmvkq62d4"
-    },
-    {
-     "t": "🔄 Cours mis à jour : Santé publique",
-     "m": "xmvkq66ok"
-    },
-    {
-     "t": "🔄 Cours mis à jour : Tous les sujets prépa D.E",
-     "m": "xprepade"
-    },
-    {
-     "t": "🔄 Cours mis à jour : Réviser les formules",
-     "m": "xformules"
-    },
-    {
-     "t": "🔄 Cours mis à jour : Médecine — Annales corrigées L3 IDE",
-     "m": "xmedann"
-    },
-    {
-     "t": "🔄 Cours mis à jour : Pédiatrie — Exercices & Corrigés",
-     "m": "xpedexo"
-    }
-   ]
   }
  ],
  "moteur": 2,
  "format": 2,
- "auto": 4
+ "oblig": 1,
+ "auto": 6
 }
