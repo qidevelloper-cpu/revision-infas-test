@@ -2482,7 +2482,9 @@ const _sujListePlus=sujListeHTML;sujListeHTML=function(m){const P=plusOf(m.id);i
    avec la progression unique (et la progression de l'appli tenue à jour, pour ses propres compteurs) ---------- */
 const FIL_APPLI={xmvkq4zed:'cn25'};
 function filPont(){var P=window.parent;function pose(){var o=window.startSession;if(typeof o!=='function'||o.__ri)return;
-  var f=function(opts){try{var ids=((opts&&opts.questions)||[]).map(function(q){return q&&q.id});if(P&&P.riFilAppli&&P.riFilAppli(window,ids,(opts&&opts.title)||''))return}catch(e){}return o.apply(this,arguments)};f.__ri=1;window.startSession=f}
+  var f=function(opts){try{var ids=((opts&&opts.questions)||[]).map(function(q){return q&&q.id});if(P&&P.riFilAppli&&P.riFilAppli(window,ids,(opts&&opts.title)||''))return}catch(e){}return o.apply(this,arguments)};f.__ri=1;window.startSession=f;
+  /* plan Standard : la recherche de l'appli montre les questions, pas leurs réponses */
+  var rs=window.renderSearchResults;if(typeof rs==='function')window.renderSearchResults=function(){var x=rs.apply(this,arguments);try{if(P&&P.riPlanLibre&&P.riPlanLibre())document.querySelectorAll('.sr-answer').forEach(function(e){e.textContent='🔒 Réponse dans le sujet'})}catch(e){}return x}}
  document.addEventListener('DOMContentLoaded',pose);setTimeout(pose,0);setInterval(pose,1500)}
 const _appExtraFil=appExtra;appExtra=function(m){const r=_appExtraFil.apply(this,arguments);if(m&&FIL_APPLI[m.src]&&typeof PROGMAP!=='undefined'&&PROGMAP[FIL_APPLI[m.src]])r.js+='<script>('+filPont.toString()+')()<'+'/script>';return r};
 window.riFilAppli=function(win,ids,titre){const mid=VIEW==='appview'&&ctx&&ctx.id;const m=mid&&MATI[mid];const a=m&&FIL_APPLI[m.src]&&PROGMAP[FIL_APPLI[m.src]];if(!a)return false;
@@ -3396,19 +3398,27 @@ function sujPrefixe(mid){const m=MATI[mid];return(m&&m.sujPrefixe)||SUJ_PREFIXE[
 (function(){if(typeof appExtra!=='function'||typeof startFil!=='function')return;
  const estExo=src=>/const QCM_DATA\s*=/.test(src)&&/const QCD_DATA\s*=/.test(src)&&/const QROC_DATA\s*=/.test(src)&&/function poolFor\(/.test(src)&&/function startSession\(/.test(src);
  function exoPont(){var P=window.parent;function pose(){var o=window.startSession;if(typeof o!=='function'||o.__ri)return;
+   function libre(){try{return P&&P.riPlanLibre?P.riPlanLibre():0}catch(e){return 0}}   /* plan Standard : nombre de questions gratuites, 0 si rien n'est limité */
+   function gratuites(k){return poolFor(k==='mixed'?'qcm':k).filter(function(q){return k==='qroc'||q.answer}).slice(0,libre())}   /* toujours les mêmes, par rubrique */
+   function verrou(nom,titre,ok){var g=window[nom];if(typeof g!=='function')return;window[nom]=function(){var a=arguments,t=this;if(!libre()||(ok&&ok.apply(t,a)))return g.apply(t,a);P.riPlanAppli(titre,function(){try{g.apply(t,a)}catch(e){}})}}
+   verrou('goCase','Étude de cas · Premium');verrou('goCorr','Réponses corrigées · Premium');
+   verrou('toggleSearchResult','Corrigé de la question · Premium',function(key){var p=String(key).split('-');return !!state.searchExpanded[key]||gratuites(p[0]).some(function(q){return String(q.id)===p[1]})});
+   var h0=window.renderHome;window.renderHome=function(){var x=h0.apply(this,arguments);try{var n=libre();if(n)document.querySelectorAll('.mode-card').forEach(function(c){var t=c.querySelector('h3');if(!t||t.querySelector('.ri-ex5'))return;var cas=/goCase/.test(c.getAttribute('onclick')||''),b=document.createElement('span');b.className='ri-ex5';b.textContent=cas?'🔒 Premium':'🎁 '+n+' gratuites';b.style.cssText='display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:800;white-space:nowrap;'+(cas?'background:#FFE9B0;color:#5A4300':'background:#DCF5E6;color:#0B5A32');t.appendChild(b)})}catch(e){}return x};
    var f=function(){var r=o.apply(this,arguments);try{if(state&&(state.screen==='quiz'||state.screen==='flash')&&state.queue&&state.queue.length){
+     var G=libre()?gratuites(state.sessionKind):[];if(G.length)state.queue=G.concat(state.queue.filter(function(q){return !G.some(function(g){return g.id===q.id&&(g._k||'')===(q._k||'')})&&!(state.sessionKind==='mixed'&&q._k==='qcm'&&G.some(function(g){return g.id===q.id}))})).map(function(q){return state.sessionKind==='mixed'&&!q._k?Object.assign({},q,{_k:'qcm'}):q});
      var n1=QCM_DATA.length,n2=n1+QCD_DATA.length;
      var L=state.queue.map(function(it){var k=it._k||state.sessionKind,A=k==='qcm'?QCM_DATA:k==='qcd'?QCD_DATA:QROC_DATA,j=-1;for(var i=0;i<A.length;i++)if(A[i].id===it.id){j=i;break}
       return{k:k,id:it.id,i:j<0?-1:(k==='qcm'?0:k==='qcd'?n1:n2)+j,t:it.stem||it.question_clean||''}});
      var lab={qcm:'QCM',qcd:'QCD — Vrai / Faux',mixed:'QCM + QCD',qroc:'QROC'}[state.sessionKind]||'';
-     if(P&&P.riFilExo&&P.riFilExo(window,L,lab,typeof STORAGE_KEY==='string'?STORAGE_KEY:'')){state.screen='config';render()}}}catch(e){}return r};
-   f.__ri=1;window.startSession=f}
+     if(P&&P.riFilExo&&P.riFilExo(window,L,lab,typeof STORAGE_KEY==='string'?STORAGE_KEY:'',G.length)){state.screen='config';render()}
+     else if(G.length){state.queue=state.queue.slice(0,G.length);render()}}}catch(e){}return r};   /* quiz de l'appli gardé (texte différent) : lui aussi s'arrête aux questions gratuites */
+   f.__ri=1;window.startSession=f;try{if(libre()&&state.screen==='home')render()}catch(e){}}
   document.addEventListener('DOMContentLoaded',pose);setTimeout(pose,0);setInterval(pose,1500)}
  const nrm=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,40);
- window.riFilExo=function(win,L,lab,cle){const mid=VIEW==='appview'&&ctx&&ctx.id,m=mid&&MATI[mid];if(!m||!Array.isArray(L)||!L.length)return false;
+ window.riFilExo=function(win,L,lab,cle,nLib){const mid=VIEW==='appview'&&ctx&&ctx.id,m=mid&&MATI[mid];if(!m||!Array.isArray(L)||!L.length)return false;
   const X=(typeof XD!=='undefined'&&XD[m.id])||null,ids=[],map={};
   for(const x of L){if(!(x.i>=0))return false;const id=m.id+'.'+x.i,o=X&&X.q&&X.q[x.i]?X.q[x.i]:QI[id];if(!o||nrm(o.q)!==nrm(x.t))return false;if(QI[id]&&!map[id]){ids.push(id);map[id]={k:x.k,id:x.id}}}
-  if(!ids.length)return false;startFil(m.id,ids,(m.short||m.title)+(lab?' · '+lab:''),'app',null);if(FILS)FILS.exo={win,map,cle};return true};
+  if(!ids.length)return false;if(nLib&&RIC.planLibre&&RIC.planLibre())RIC.filLibres=L.slice(0,nLib).map(x=>m.id+'.'+x.i).filter(id=>map[id]);startFil(m.id,ids,(m.short||m.title)+(lab?' · '+lab:''),'app',null);if(FILS)FILS.exo={win,map,cle};return true};
  /* progression de l'appli : par l'appli si son cadre est encore là, sinon directement dans sa clé (même calcul que son markResult) */
  function exoRec(cle,x,ok){if(!cle)return;let P={};try{P=JSON.parse(localStorage.getItem(cle)||'{}')||{}}catch(e){}['qcm','qcd','qroc'].forEach(k=>{if(!P[k]||typeof P[k]!=='object')P[k]={}});const T=P[x.k]=P[x.k]||{},c=T[x.id]||{streak:0,seen:0,correct:0};
   c.seen=(c.seen||0)+1;if(ok){c.streak=(c.streak||0)+1;c.correct=(c.correct||0)+1}else c.streak=0;c.status=c.streak>=2?'maitrise':(!ok?'difficile':'en_cours');T[x.id]=c;
@@ -5458,7 +5468,10 @@ window.RICOUL=RICOUL;
   if(P&&P.prep)P.prep.sujets.forEach(e=>debut(e.ids||[]));   /* épreuves de prépa D.E */
   if(mid==='xprepade'){const C={};(Q||[]).forEach(q=>(C[q.c]=C[q.c]||[]).push(q.id));Object.values(C).forEach(debut)}   /* une série = un sujet pour l'élève */
   CACHE[mid]={n,Q,P,R,l:(Q||[]).length,s};return s}
- const gratuite=id=>{const q=QI[id];if(!q)return true;if(RIC.compoOuvre&&RIC.compoOuvre(id)&&!estJ(q.m,q.c))return true;return libres(q.m).has(id)};
+ const gratuite=id=>{const q=QI[id];if(!q)return true;if(RIC.compoOuvre&&RIC.compoOuvre(id)&&!estJ(q.m,q.c))return true;if(imposees&&imposees.includes(id)||typeof FILS!=='undefined'&&FILS&&FILS.libres&&FILS.libres.includes(id))return true;return libres(q.m).has(id)};
+ let imposees=null;   /* questions gratuites choisies par une appli (Exercices & Corrigés) pour la séance qu'elle lance */
+ /* questions d'un sujet entièrement offert (réglé « Gratuit » un par un, ou lien de composition de Daniel) : hors du compte des N */
+ const offerte=id=>{const q=QI[id];if(!q)return true;if(RIC.compoOuvre&&RIC.compoOuvre(id)&&!estJ(q.m,q.c))return true;const k=sujets(q.m).findIndex(L=>L.includes(id));return k>=0&&regle(q.m,k)==='gratuit'};
 
  const _can=RIC.can;RIC.can=function(key){if(!actif())return _can.apply(this,arguments);const k=String(key||'');
   if(k.startsWith('matiere:'))return RIC.effective(k)!=='masque';
@@ -5467,22 +5480,31 @@ window.RICOUL=RICOUL;
  const _qOk=RIC.qOk;RIC.qOk=function(id){return actif()?gratuite(id):_qOk.apply(this,arguments)};
  const _lib=RIC.libres;RIC.libres=function(mid,k){if(!actif())return _lib?_lib.apply(this,arguments):null;const L=sujets(mid)[k],s=libres(mid);return L?L.filter(id=>s.has(id)):null};
 
+ /* ---------- recherche générale (🔍) : on trouve toutes les questions ; la réponse d'une question payante et les flashcards restent Premium ---------- */
+ if(typeof gsPick==='function'){const _gp=gsPick;gsPick=function(i,el){const x=GSR[i];
+   if(actif()&&x&&(x.k==='q'&&!gratuite(x.id)||x.k==='card'&&!RIC.can('fonction:flashcards'))){gsClose();OF.debloquer('contenu','Réponse · Premium');return}return _gp.apply(this,arguments)}}
+ /* « Dans les applications complètes » : les cours restent cherchables ; les recueils de questions (Correction nationale, Exercices & Corrigés) montreraient leurs corrigés */
+ if(typeof axSearch==='function'){const _as=axSearch;axSearch=function(){const R=_as.apply(this,arguments);return actif()&&Array.isArray(R)?R.filter(x=>!['xmvkq4zed','xpedexo'].includes(x.mid)):R}}
+
  /* ---------- lancement : un sujet s'ouvre toujours, avec ses questions gratuites ---------- */
  const offre=(quoi,titre)=>OF.debloquer(quoi,titre,()=>suite());
  const _sf=startFil;startFil=function(mid,ids,label,mode){if(!actif()||!Array.isArray(ids))return _sf.apply(this,arguments);
+  const lib=RIC.filLibres;RIC.filLibres=null;if(lib&&lib.length){const a=[].slice.call(arguments);a[1]=lib.concat(ids.filter(id=>!lib.includes(id)));imposees=lib;const avant=FILS;try{const x=_sf.apply(this,a);if(FILS&&FILS!==avant)FILS.libres=lib;return x}finally{imposees=null}}
   const a=[].slice.call(arguments);let L=ids.filter(id=>QI[id]);
   if(mode==='app'&&L.filter(gratuite).length<nb()){   /* tirage au hasard d'une appli complète : les questions gratuites des sujets choisis */
-   const C=new Set(L.map(id=>QI[id].c)),s=libres(mid),plus=(QBM[mid]||[]).filter(q=>C.has(q.c)&&s.has(q.id)&&!L.includes(q.id)).map(q=>q.id);L=plus.slice(0,Math.max(nb(),L.length)).concat(L)}
+   const C=new Set(L.map(id=>QI[id].c)),s=libres(mid),plus=(QBM[mid]||[]).filter(q=>C.has(q.c)&&s.has(q.id)&&!L.includes(q.id)).map(q=>q.id);L=plus.slice(0,nb()).concat(L)}
   if(L.length&&!L.some(gratuite)){offre('contenu',(label?label+' · ':'')+'Premium');return}
   a[1]=L;return _sf.apply(this,a)};
  if(typeof startFlash==='function'){const _fl=startFlash;startFlash=function(){if(!RIC.can('fonction:flashcards')){RIC.paywall('fonction:flashcards','Flashcards · Premium');return}return _fl.apply(this,arguments)}}
 
  /* ---------- coupe : au premier affichage de la session (nouvelle, reprise ou ouverte par un lien) ---------- */
  function couper(){if(typeof FILS==='undefined'||!FILS||FILS.plus||FILS.fin||VIEW!=='fil'||!actif())return;
-  const ok=id=>gratuite(id)||!!FILS.ans[id],der=FILS.ids.reduce((m,id,i)=>!nc(id)&&ok(id)?i:m,-1);
+  /* un sujet : ses N questions. Toute autre séance (tirage, chapitre, chrono, appli) : N questions en tout, même si elle mélange plusieurs sujets */
+  let pris=null;const L0=imposees||FILS.libres;if(L0)pris=new Set(L0);else if(FILS.mode!=='suj'||FILS.k==null){pris=new Set();let n=nb();FILS.ids.forEach(id=>{if(nc(id)||!gratuite(id))return;if(offerte(id))pris.add(id);else if(n>0){pris.add(id);n--}})}
+  const ok=id=>(pris?pris.has(id):gratuite(id))||!!FILS.ans[id],der=FILS.ids.reduce((m,id,i)=>!nc(id)&&ok(id)?i:m,-1);
   const garde=(id,i)=>nc(id)?i<der:ok(id),ids=FILS.ids.filter(garde),reste=FILS.ids.filter((id,i)=>!garde(id,i));
   if(!reste.some(id=>!nc(id)))return;FILS.ids=ids;FILS.plus={reste};
-  if(FILS.min&&FILS.mode==='suj'&&!Object.keys(FILS.ans).length){FILS.min=vraies().length;FILS.end=Date.now()+FILS.min*60000}}
+  if(FILS.min&&FILS.mode!=='compo'&&!Object.keys(FILS.ans).length){FILS.min=vraies().length;FILS.end=Date.now()+FILS.min*60000}}
  const vraies=()=>FILS.ids.filter(id=>!nc(id));
  const repondues=()=>vraies().filter(id=>FILS.ans[id]&&!FILS.ans[id].pending).length;
  const finies=()=>typeof FILS!=='undefined'&&!!FILS&&!!FILS.plus&&(FILS.fin||repondues()>=vraies().length);
@@ -5500,6 +5522,9 @@ window.RICOUL=RICOUL;
    <button class="btn light" onclick="riPlanCode()">${T('pl5.code','🎟️ J’ai un code d’activation')}</button>
    <button class="btn light" onclick="riPlanAutre()">${T('pl5.autre','📚 Faire un autre sujet')}</button></div>${flou?`<div class="ri-p5flou" aria-hidden="true" inert>${flou}</div>`:''}`}
  window.riPlanOffre=()=>{if(FILS&&FILS.plus)offre('contenu',Tx('pl5.titre','Continue ce sujet · {r} questions',{r:FILS.plus.reste.filter(id=>!nc(id)).length}))};
+ /* appelé par les applis intégrées : écran Premium, puis reprise de l'action après l'activation */
+ window.riPlanLibre=()=>RIC.planLibre();
+ window.riPlanAppli=(titre,apres)=>OF.debloquer('contenu',titre,apres);
  window.riPlanCode=()=>{OF.attendre(()=>suite());RIC.code()};
  window.riPlanAutre=()=>{if(FILS&&FILS.mode==='suj'){const id=FILS.mid;if(window.filGarder)filGarder();clearInterval(FILT);go('sujets',{id})}else quitFil()};
  const _bil=filBilanHTML;filBilanHTML=function(){const h=_bil.apply(this,arguments);try{if(!actif()||!finies())return h;
