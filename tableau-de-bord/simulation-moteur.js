@@ -313,7 +313,9 @@ function battrs(b){const sv=shapeVars(b.shape);return Object.keys(sv.a).map(k=>'
 function go(v,c={},push=true){if(VIEW==='appview')closeApp();if(push&&VIEW){VSTACK.push({v:VIEW,c:ctx,y:window.scrollY});try{history.pushState({pt:VSTACK.length},'')}catch(e){}}VIEW=v;ctx=c;DRAWER=false;if(MATSC.includes(v))PANE=true;render();window.scrollTo(0,c.y||0)}
 function back(){render._dir='back';const p=VSTACK.pop();if(VIEW==='appview')closeApp();if(!p){VIEW='home';ctx={};PANE=false;render();return}VIEW=p.v;ctx=p.c;if(VIEW==='home')PANE=false;render();setTimeout(()=>window.scrollTo(0,p.y||0),0)}
 function tab(v){VSTACK=[];PANE=false;go(v,{},false)}
-window.addEventListener('popstate',()=>{{const co=document.getElementById('calc-ov');if(co&&!co.classList.contains('hidden')){co.classList.add('hidden');try{history.pushState({pt:1},'')}catch(e){}return}if(document.getElementById('gs')){gsClose();return}const rk=document.getElementById('rkup');if(rk){rk.remove();try{history.pushState({pt:1},'')}catch(e){}return}}if(VIEW==='appview'){try{history.pushState({pt:1},'')}catch(e){}leaveApp();return}if(VSTACK.length)back();else if(VIEW!=='home'&&S&&S.onb)tab('home')});
+/* fenêtres Premium : le bouton Retour du téléphone les ferme sans quitter l'écran dessous */
+function retourFenetre(){const f=document.getElementById('riof')||document.getElementById('ricode')||document.getElementById('ripay');if(!f)return false;const reste=f.__retour?f.__retour():(f.remove(),false);if(reste||VSTACK.length)try{history.pushState({pt:VSTACK.length||1},'')}catch(e){}return true}
+window.addEventListener('popstate',()=>{if(retourFenetre())return;{const co=document.getElementById('calc-ov');if(co&&!co.classList.contains('hidden')){co.classList.add('hidden');try{history.pushState({pt:1},'')}catch(e){}return}if(document.getElementById('gs')){gsClose();return}const rk=document.getElementById('rkup');if(rk){rk.remove();try{history.pushState({pt:1},'')}catch(e){}return}}if(VIEW==='appview'){try{history.pushState({pt:1},'')}catch(e){}leaveApp();return}if(VSTACK.length)back();else if(VIEW!=='home'&&S&&S.onb)tab('home')});
 const MATSC=['matiere','sujets','resumes','heures','examcfg','diff','result','flashcfg'];let PANE=false;
 const CONTSC=MATSC.concat(['quiz','exam','flash']);let DRAWER=false;
 function sideOn(){return S.side!==false}
@@ -4203,35 +4205,38 @@ window.riPresenceNom=f=>{try{return RIC.presence(f)}catch(e){}};
  function reste(au){const s=Math.max(0,au-Date.now()),j=Math.floor(s/864e5),h=Math.floor(s%864e5/36e5),m=Math.floor(s%36e5/6e4);return j?j+' j '+h+' h':h?h+' h '+m+' min':m+' min'}
  /* ---------- écran « Continuer avec Premium » : pass → WhatsApp de l'administrateur → code ---------- */
  const DEM='ri_code_dem',demande=()=>{const d=LS.get(DEM,null);return d&&d.nom&&Date.now()-d.t<7*864e5?d:null};
- OF.obtenir=function(planId){let o=$('#riof');if(o)o.remove();o=document.createElement('div');o.id='riof';o.className='pmod';document.body.appendChild(o);
-  const L=OF.plans(),pr=OF.promo(),st=RIC.statut||{},fr=n=>fcfa(n).replace(/\s/g,' ');let d=demande(),tape='';
-  let sel=(L.find(p=>p.id===planId)||(d&&L.find(p=>p.id===d.id))||L.find(p=>FM(p.id).etiquette)||L[0]||{}).id;
+ /* trois vues : « debut » (demander ou taper le code) → « choix » (toucher 500 F ou 1 000 F ouvre WhatsApp) → « attente » */
+ OF.obtenir=function(planId,saisir){let o=$('#riof');if(o)o.remove();o=document.createElement('div');o.id='riof';o.className='pmod';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Continuer avec Premium');document.body.appendChild(o);
+  if(!VSTACK.length)try{history.pushState({of:1},'')}catch(e){}
+  const L=OF.plans(),pr=OF.promo(),st=RIC.statut||{},fr=n=>fcfa(n).replace(/\s/g,' ');let d=demande(),tape='',nomVu=false,vue=d?'attente':planId?'choix':'debut';
   let nom=[st.prenom,st.nom].filter(Boolean).join(' ')||(S&&S.name)||'';const sansNom=nom.trim().length<2;
-  const message=()=>{const p=L.find(x=>x.id===sel),niv=S&&S.fil?' ('+[S.fil,S.niv].filter(Boolean).join(' ')+')':'';
-   return `Bonjour, je suis ${nom.trim()}${niv} sur Révision INFAS.\n${p?`Je veux le ${p.nom} (${fr(OF.prix(p))}).`:'Je veux un accès Premium.'}\nComment payer pour obtenir mon code ?`};
-  const etape=(n,t,h)=>`<div class="ri-et"><b class="ri-etn">${n}</b><div class="ri-etc"><div class="ri-ett">${t}</div>${h}</div></div>`;
-  const code=()=>etape(3,'Tape le code reçu',`<div class="ri-codel"><input class="tin" id="riobC" autocapitalize="characters" autocomplete="one-time-code" maxlength="24" placeholder="RI-XXXX-XXXX" aria-label="Code d’activation" value="${esc(tape)}"><button class="btn coral" id="riobA">Activer</button></div>`)+'<div id="riobE" class="small ri-obe" role="alert"></div>';
-  const draw=()=>{const k=$('#riobC',o);if(k)tape=k.value;
-   const pass=`${pr?`<div class="riof-promo">🔥 <b>-${pr.pct} %</b>${pr.titre?' · '+esc(pr.titre):''} · jusqu’au ${esc(jour(pr.au))}</div>`:''}`+L.map(p=>{const m=FM(p.id),px=OF.prix(p),base=+p.__base,barre=px<base?base:(+m.barre>px?+m.barre:0);
-     return `<div class="li ri-opt riof-f ${p.id===sel?'on':''}" role="button" tabindex="0" data-of="${esc(p.id)}"><span class="em">${p.id===sel?'🔘':'⚪'}</span><span class="tx"><b>${esc(p.nom)}${m.etiquette?` <span class="riof-tag">${esc(m.etiquette)}</span>`:''}</b><small>${m.jusqu?'Jusqu’au concours ('+esc(jour(m.jusqu+'T12:00:00'))+')':OF.jours(p)+' jours'}</small></span><span style="text-align:right;white-space:nowrap">${barre?`<s class="muted small">${fcfa(barre)}</s><br>`:''}<b>${fcfa(px)}</b></span></div>`}).join('');
-   const wa=RIC.waAdmin(message());
-   o.innerHTML=`<div class="pbox"><h3>⭐ ${RIC.isPremium()?'Prolonger mon Premium':'Continuer avec Premium'}</h3>${d?`<div class="ri-att">⏳ <b>En attente de ton code.</b> Tu as demandé le ${esc(d.nom)}.</div>${code()}
-     <a class="ri-lien ri-obl" id="riobW" href="${esc(wa)}" target="_blank" rel="noopener">💬 Écrire de nouveau à l’administrateur</a><button class="ri-lien ri-obl" id="riobR">Changer de pass</button>`
-    :`${etape(1,'Choisis ton pass',pass)}${etape(2,'Demande ton code',`${sansNom?`<input class="tin" id="riobN" autocomplete="name" maxlength="80" placeholder="Ton nom et prénom" aria-label="Ton nom et prénom" value="${esc(nom)}" style="margin-bottom:8px">`:''}<a class="btn ri-wab" id="riobW" href="${esc(wa)}" target="_blank" rel="noopener">💬 Écrire à l’administrateur pour obtenir mon code</a><div class="muted small" style="margin-top:4px">WhatsApp s’ouvre. Le message est déjà écrit.</div>`)}${code()}`}
-    <button class="btn light" style="width:100%;margin-top:14px" id="riofX">Plus tard</button></div>`;
-   const E=t=>{$('#riobE',o).textContent=t},W=$('#riobW',o),N=$('#riobN',o);
-   $$('[data-of]',o).forEach(e=>{e.onclick=()=>{sel=e.dataset.of;draw()};e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();e.click()}}});$('#riofX',o).onclick=()=>o.remove();
-   if(N)N.oninput=()=>{nom=N.value;W.href=RIC.waAdmin(message())};
-   const nomOk=()=>{nom=nom.trim().replace(/\s+/g,' ');if(nom.length>1){if(S&&!S.name){S.name=nom;try{save()}catch(e){}}return true}if(d){d=null;draw()}$('#riobE',o).textContent='Écris ton nom et prénom.';const n=$('#riobN',o);if(n)n.focus();return false};
-   W.addEventListener('click',e=>{if(!nomOk()){e.preventDefault();return}W.href=RIC.waAdmin(message());const p=L.find(x=>x.id===sel);RIC.track('contact_admin',{motif:'code',plan:sel});d={id:sel,nom:p?p.nom:'Premium',t:Date.now()};LS.set(DEM,d);setTimeout(()=>{if(document.body.contains(o))draw()},600)});
-   if($('#riobR',o))$('#riobR',o).onclick=()=>{d=null;LS.set(DEM,null);draw()};
-   const C=$('#riobC',o),A=$('#riobA',o);C.onkeydown=e=>{if(e.key==='Enter')A.click()};
+  const lien=p=>{const niv=S&&S.fil?' ('+[S.fil,S.niv].filter(Boolean).join(' ')+')':'';
+   return RIC.waAdmin(`Bonjour, je suis ${nom.trim()}${niv} sur Révision INFAS.\nJe veux le ${p.nom} (${fr(OF.prix(p))}).\nComment payer pour obtenir mon code ?`)};
+  const champNom=()=>sansNom?`<input class="tin" id="riobN" autocomplete="name" maxlength="80" placeholder="Ton nom et prénom" aria-label="Ton nom et prénom" value="${esc(nom)}" style="margin-top:12px">`:'';
+  const erreur='<div id="riobE" class="small ri-obe" role="alert"></div>';
+  const code=t=>`<div class="ri-cot">${t}</div>${nomVu?champNom():''}<div class="ri-codel"><input class="tin" id="riobC" autocapitalize="characters" autocomplete="one-time-code" maxlength="24" placeholder="RI-XXXX-XXXX" aria-label="Code d’activation" value="${esc(tape)}"><button class="btn coral" id="riobA">Activer</button></div>${erreur}`;
+  const passes=()=>L.map(p=>{const m=FM(p.id),px=OF.prix(p),base=+p.__base,barre=px<base?base:(+m.barre>px?+m.barre:0);
+   return `<a class="ri-pass" data-wa="${esc(p.id)}" href="${esc(lien(p))}" target="_blank" rel="noopener"><span class="ri-pt"><b>${esc(p.nom)}</b>${m.etiquette?`<span class="riof-tag">${esc(m.etiquette)}</span>`:''}<small>${m.jusqu?'Jusqu’au concours ('+esc(jour(m.jusqu+'T12:00:00'))+')':OF.jours(p)+' jours'}</small></span><span class="ri-pp">${barre?`<s>${fcfa(barre)}</s>`:''}<b>${fcfa(px)} <i aria-hidden="true">›</i></b></span></a>`}).join('');
+  const bas=(id,t)=>`<button class="btn light ri-obb" id="${id}">${t}</button>`,titre=`<h3>⭐ ${RIC.isPremium()?'Prolonger mon Premium':'Continuer avec Premium'}</h3>`;
+  const VUES={
+   debut:()=>`${titre}<button class="btn ri-wab" id="riobD" style="margin-top:14px">💬 Demander mon code</button><div class="muted ri-obt">Pass à ${L.map(p=>fcfa(OF.prix(p))).join(' ou ')}. Tu paies seulement après la réponse de l’administrateur.</div>${code('J’ai déjà mon code')}${bas('riofX','Plus tard')}`,
+   choix:()=>`<h3>Quel pass veux-tu ?</h3><div class="muted ri-obt" style="margin-top:0">Touche ton choix : WhatsApp s’ouvre avec le message déjà écrit.</div>${pr?`<div class="riof-promo">🔥 <b>-${pr.pct} %</b>${pr.titre?' · '+esc(pr.titre):''} · jusqu’au ${esc(jour(pr.au))}</div>`:''}${champNom()}${passes()}${erreur}${bas('riobB','‹ Retour')}`,
+   attente:()=>{const p=L.find(x=>x.id===d.id);return `${titre}<div class="ri-att">⏳ <b>En attente de ton code.</b> Tu as demandé le <b>${esc(d.nom)}${d.px?' ('+fcfa(d.px)+')':''}</b>.</div>${code('Tape le code reçu')}${p?`<a class="btn light ri-obb" data-wa="${esc(p.id)}" href="${esc(lien(p))}" target="_blank" rel="noopener">💬 Écrire de nouveau</a>`:''}${bas('riobR','Changer de pass')}${bas('riofX','Plus tard')}`}};
+  const E=t=>{const e=$('#riobE',o);if(e)e.textContent=t},aller=v=>{vue=v;draw()};
+  const nomOk=()=>{nom=nom.trim().replace(/\s+/g,' ');if(nom.length>1){if(S&&!S.name){S.name=nom;try{save()}catch(e){}}return true}if(!$('#riobN',o)){nomVu=true;draw()}E('Écris ton nom et prénom.');const n=$('#riobN',o);if(n)n.focus();return false};
+  const draw=()=>{const k=$('#riobC',o);if(k)tape=k.value;o.innerHTML=`<div class="pbox">${VUES[vue]()}</div>`;
+   const sur=(id,f)=>{const e=$('#'+id,o);if(e)e.onclick=f},N=$('#riobN',o);if(N)N.oninput=()=>{nom=N.value};
+   sur('riofX',()=>o.remove());sur('riobD',()=>aller('choix'));sur('riobB',()=>o.__retour());sur('riobR',()=>aller('choix'));
+   $$('[data-wa]',o).forEach(a=>a.addEventListener('click',e=>{if(!nomOk()){e.preventDefault();return}const p=L.find(x=>x.id===a.dataset.wa);a.href=lien(p);RIC.track('contact_admin',{motif:'code',plan:p.id});d={id:p.id,nom:p.nom,px:OF.prix(p),t:Date.now()};LS.set(DEM,d);setTimeout(()=>{if(document.body.contains(o))aller('attente')},600)}));
+   const C=$('#riobC',o),A=$('#riobA',o);if(!C)return;C.onkeydown=e=>{if(e.key==='Enter')A.click()};
    A.onclick=async()=>{const v=C.value.trim(),f=RIC.codeForme(v);if(f){E(f);return}if(!nomOk())return;A.disabled=true;A.textContent='…';E('');let er='';
     if(!RIC.session)try{await RIC.anonyme(nom)}catch(e){er=RIC.codeAnonErr(e)}
     if(!er)er=await RIC.activerCode(v,nom);if(er){E(er);A.disabled=false;A.textContent='Activer'}else{LS.set(DEM,null);o.remove()}}};
-  draw();o.onclick=e=>{if(e.target===o)o.remove()}};
+  /* bouton Retour du téléphone : du choix vers la vue d'avant, sinon ferme la fenêtre ; rend vrai si la fenêtre reste ouverte */
+  o.__retour=()=>{if(vue==='choix'){aller(d?'attente':'debut');return true}o.remove();return false};
+  draw();if(saisir&&$('#riobC',o))$('#riobC',o).focus();o.onclick=e=>{if(e.target===o)o.remove()}};
  const _payer1=RIC.payer;RIC.payer=function(planId){return RIC.parCode()?OF.obtenir(planId):_payer1.apply(this,arguments)};
- const _code1=RIC.code;RIC.code=function(planId){return RIC.parCode()?OF.obtenir(planId):_code1.apply(this,arguments)};
+ const _code1=RIC.code;RIC.code=function(planId){return RIC.parCode()?OF.obtenir(null,true):_code1.apply(this,arguments)};
  function offreModal(endroit,titre){if(RIC.parCode())return OF.obtenir();let o=$('#riof');if(o)o.remove();o=document.createElement('div');o.id='riof';o.className='pmod';document.body.appendChild(o);
   const c=cfg()||{},L=OF.plans(),pr=OF.promo(),payOk=RIC.payOuvert(),par=(c.parent||{}).actif!==false&&payOk,admin=((E.content&&E.content.commu)||{}).admin;
   let sel=(L.find(p=>FM(p.id).etiquette)||L[0]||{}).id;
@@ -4312,7 +4317,7 @@ window.riPresenceNom=f=>{try{return RIC.presence(f)}catch(e){}};
  const H=SCREENS.home&&SCREENS.home.blocks;if(H&&!H.includes('home.offres'))H.splice(Math.min(1,H.length),0,'home.offres');
  const _lo=layoutOf;layoutOf=function(sc){const L=_lo.apply(this,arguments);if(sc!=='home'||!Array.isArray(L)||L.some(b=>b.id==='home.offres'))return L;const C=L.slice();C.splice(Math.min(1,C.length),0,{id:'home.offres',inst:'home.offres'});return C};
 
- const st=document.createElement('style');st.textContent=`.riof-tag{display:inline-block;background:#f59e0b;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;vertical-align:middle}
+ const st=document.createElement('style');st.textContent=`.riof-tag{display:inline-block;background:#FFE9B0;color:#5A4300;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:800;vertical-align:middle}
  .riof-promo{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff1e6;color:#9a3412;font-size:14px}
  .riof-lock,.ri-lockx{position:relative}.riof-flou{filter:blur(5px);user-select:none;pointer-events:none;opacity:.8}
  .riof-sur{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:10px 6px}.riof-lock .riof-sur{position:absolute;inset:0;justify-content:center;background:rgba(255,255,255,.55)}
