@@ -2887,7 +2887,10 @@ const RIC={
  /* tableau de bord › Offres › « Paiement et offres visibles par les élèves » (public.paiement.visible = false) : plus aucun prix,
     bouton Payer, numéro Mobile Money, offre, promotion ni « Faire payer un parent » dans l'appli ; les codes d'activation restent */
  RIC.paieVisible=()=>RIC.off()||((RIC.cfg&&RIC.cfg.paiement)||{}).visible===true;   /* masqué tant que Daniel ne l'a pas rendu visible */
- RIC.payOuvert=()=>{const c=RIC.cfg.paiement||{};return RIC.paieVisible()&&!!c.actif&&Object.keys(OPS).some(k=>opOk(c,k))&&(RIC.cfg.plans||[]).length>0};
+ /* paiement par l'administrateur (choix de Daniel, 23/12/2026) : ni lien Wave ni numéro dans l'appli ; l'élève écrit sur WhatsApp, paie, reçoit un code.
+    Les anciens écrans de paiement ne reviennent que si wave_auto vaut true (Wave relié à l'appli). */
+ RIC.parCode=()=>RIC.paieVisible()&&!RIC.off()&&((RIC.cfg||{}).paiement||{}).wave_auto!==true&&((RIC.cfg||{}).plans||[]).length>0;
+ RIC.payOuvert=()=>{if(RIC.parCode())return true;const c=RIC.cfg.paiement||{};return RIC.paieVisible()&&!!c.actif&&Object.keys(OPS).some(k=>opOk(c,k))&&(RIC.cfg.plans||[]).length>0};
  const RAISON={ferme:'Le paiement est fermé pour le moment.',operateur:'Ce moyen de paiement n’est pas disponible.',pass:'Ce pass n’est plus proposé.',reference:'Identifiant de transaction invalide : recopie-le depuis le SMS, ou laisse la case vide.',telephone:'Numéro de téléphone invalide.',trop:'Tu as déjà 3 paiements en attente de vérification : attends la réponse de l’administrateur.',deja:'Cet identifiant de transaction a déjà été déclaré.',compte:'Ton compte est bloqué : contacte l’administrateur.',connexion:'Connecte-toi d’abord à ton compte.'};
  /* retour depuis Wave : on nettoie l'adresse et on suit l'activation quelques minutes */
  RIC.retourWave=function(){const m=location.search.match(/[?&]wave=(ok|erreur)/);if(!m)return;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
@@ -2896,8 +2899,17 @@ const RIC={
   const t=setInterval(async()=>{n++;try{await RIC.syncCompte();await RIC.verifPaiement()}catch(e){}if(RIC.isPremium()||n>40){clearInterval(t);if(RIC.isPremium()){try{render()}catch(e){}toast('⭐ Premium activé')}}},3000)};
  setTimeout(()=>RIC.retourWave(),1500);
  /* ---------- code d'activation à usage unique (créé par l'administrateur dans le tableau de bord) ---------- */
- RIC.contact=function(){const c=RIC.cfg.paiement||{};return String(c.contact||(c.numeros&&(c.numeros.wave||c.numeros.orange||c.numeros.mtn||c.numeros.moov))||'').replace(/[^0-9+]/g,'')};
+ const ADMIN_WA='0788481314';   /* donné par Daniel le 23/12/2026 ; le numéro écrit au tableau de bord › Offres (WhatsApp de l'administrateur) passe avant */
+ RIC.contact=function(){const c=RIC.cfg.paiement||{};return String(c.contact||ADMIN_WA||(c.numeros&&(c.numeros.wave||c.numeros.orange||c.numeros.mtn||c.numeros.moov))||'').replace(/[^0-9+]/g,'')};
  RIC.waAdmin=function(texte){let n=RIC.contact().replace(/^\+/,'');if(!n)return'';if(/^0\d{9}$/.test(n))n='225'+n;else if(/^\d{8,10}$/.test(n)&&!/^225/.test(n))n='225'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(texte)};
+ const RAISON_CODE={format:'Ce code n’a pas la bonne forme. Vérifie chaque caractère.',expire:'Ce code n’est plus valable : sa date limite est passée.',complet:'Ce code a déjà été activé par le nombre maximal de personnes.',inconnu:'Ce code n’existe pas ou a été annulé. Vérifie chaque caractère.',deja:'Ce code a déjà été utilisé par un autre compte.',deja_toi:'Tu as déjà utilisé ce code : ton accès Premium est actif.',trop:'Trop d’essais : réessaie dans une heure.',connexion:'Connecte-toi d’abord à ton compte.',compte:'Ton compte ne permet pas d’activer un code. Écris à l’administrateur.'};
+ const anonErr=e=>/anonymous|disabled|not allowed|Signups/i.test(String(e&&e.message))?'L’activation sans compte n’est pas encore ouverte : connecte-toi avec Google pour l’instant.':/Failed to fetch|NetworkError|Load failed/i.test(String(e&&e.message))?'Pas de connexion : réessaie dans un instant.':'Impossible de créer ton accès : écris à l’administrateur.';
+ /* rend '' si le code est accepté, sinon le message à montrer */
+ RIC.activerCode=async function(v,nom){try{let r;try{r=await RIC.rpc('utiliser_code',{p_code:v,p_nom:nom})}catch(e){if(!/function|PGRST202|404/.test(String(e&&e.message)))throw e;r=await RIC.rpc('utiliser_code',{p_code:v})}
+   if(!r||!r.ok)return RAISON_CODE[r&&r.raison]||'Code refusé.';
+   track('code_active',{plan:r.plan});try{await RIC.syncCompte()}catch(e){}if(typeof render==='function')render();toast(`⭐ Premium activé : ${r.plan||'pass'} jusqu’au ${new Date(r.fin).toLocaleDateString('fr-FR')}`);return ''}
+  catch(e){return /function|404|PGRST/.test(String(e&&e.message))?'L’activation par code n’est pas encore ouverte.':'Pas de connexion : réessaie dans un instant.'}};
+ RIC.codeForme=v=>String(v||'').replace(/[^0-9a-z]/gi,'').length<4?RAISON_CODE.format:'';RIC.codeAnonErr=anonErr;
  RIC.code=function(planId){let o=$('#ricode');if(o)o.remove();o=document.createElement('div');o.id='ricode';o.className='pmod';document.body.appendChild(o);
   const st=RIC.statut||{},nom=[st.prenom,st.nom].filter(Boolean).join(' ')||(S&&S.name)||'',P=(RIC.cfg.plans||[]).find(p=>p.id===planId);
   const msg=`Bonjour, je suis ${nom||'un élève'}${S&&S.fil?' ('+[S.fil,S.niv].filter(Boolean).join(' ')+')':''} sur Révision INFAS. J’ai payé ${P?'le '+P.nom+' ('+fcfa(P.prix_xof)+')':'mon accès Premium'}. Pouvez-vous m’envoyer mon code d’activation ? Numéro qui a payé : `;
@@ -2913,20 +2925,15 @@ const RIC={
    ${RIC.payOuvert()?`<button class="ri-lien" id="ricodePay" style="display:block;margin-top:10px">💳 Je n’ai pas encore payé : payer maintenant</button>`:''}
    <button class="btn light" style="width:100%;margin-top:8px" id="ricodeX">Fermer</button></div>`;
   const M=$('#ricodeM',o),T=$('#ricodeT',o),N=$('#ricodeN',o);setTimeout(()=>(N&&!N.value?N:T).focus(),50);
-  const anonErr=e=>/anonymous|disabled|not allowed|Signups/i.test(String(e&&e.message))?'L’activation sans compte n’est pas encore ouverte : connecte-toi avec Google pour l’instant.':/Failed to fetch|NetworkError|Load failed/i.test(String(e&&e.message))?'Pas de connexion : réessaie dans un instant.':'Impossible de créer ton accès : écris à l’administrateur.';
   const invite=async()=>{if(RIC.session)return true;const n=(N&&N.value||'').trim().replace(/\s+/g,' ');if(n.length<2){M.textContent='Écris ton nom et prénom.';N&&N.focus();return false}
    try{await RIC.anonyme(n);if(S&&!S.name){S.name=n;try{save()}catch(e){}}return true}catch(e){M.textContent=anonErr(e);return false}};
   $('#ricodeX',o).onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};if($('#ricodePay',o))$('#ricodePay',o).onclick=async()=>{if(!(await invite()))return;o.remove();RIC.payer(planId)};
   if($('#ricodeWa',o))$('#ricodeWa',o).onclick=()=>track('contact_admin',{motif:'code'});
   T.onkeydown=e=>{if(e.key==='Enter')$('#ricodeOk',o).click()};
-  const RAISON={format:'Ce code n’a pas la bonne forme. Vérifie chaque caractère.',expire:'Ce code n’est plus valable : sa date limite est passée.',complet:'Ce code a déjà été activé par le nombre maximal de personnes.',inconnu:'Ce code n’existe pas ou a été annulé. Vérifie chaque caractère.',deja:'Ce code a déjà été utilisé par un autre compte.',deja_toi:'Tu as déjà utilisé ce code : ton accès Premium est actif.',trop:'Trop d’essais : réessaie dans une heure.',connexion:'Connecte-toi d’abord à ton compte.',compte:'Ton compte ne permet pas d’activer un code. Écris à l’administrateur.'};
-  $('#ricodeOk',o).onclick=async()=>{const v=T.value.trim();if(v.replace(/[^0-9a-z]/gi,'').length<4){M.textContent=RAISON.format;return}const b=$('#ricodeOk',o);b.disabled=true;b.textContent='Vérification…';M.textContent='';
+  $('#ricodeOk',o).onclick=async()=>{const v=T.value.trim();const fo=RIC.codeForme(v);if(fo){M.textContent=fo;return}const b=$('#ricodeOk',o);b.disabled=true;b.textContent='Vérification…';M.textContent='';
    if(!(await invite())){b.disabled=false;b.textContent='Activer mon code';return}
    const nomE=(N&&N.value.trim())||[(RIC.statut||{}).prenom,(RIC.statut||{}).nom].filter(Boolean).join(' ')||(S&&S.name)||'';
-   try{let r;try{r=await RIC.rpc('utiliser_code',{p_code:v,p_nom:nomE})}catch(e){if(!/function|PGRST202|404/.test(String(e&&e.message)))throw e;r=await RIC.rpc('utiliser_code',{p_code:v})}if(r&&r.ok){track('code_active',{plan:r.plan});o.remove();try{await RIC.syncCompte()}catch(e){}if(typeof render==='function')render();
-     toast(`⭐ Premium activé : ${r.plan||'pass'} jusqu’au ${new Date(r.fin).toLocaleDateString('fr-FR')}`)}
-    else{M.textContent=RAISON[r&&r.raison]||'Code refusé.';b.disabled=false;b.textContent='Activer mon code'}}
-   catch(e){M.textContent=/function|404|PGRST/.test(String(e&&e.message))?'L’activation par code n’est pas encore ouverte.':'Pas de connexion : réessaie dans un instant.';b.disabled=false;b.textContent='Activer mon code'}}};
+   const er=await RIC.activerCode(v,nomE);if(er){M.textContent=er;b.disabled=false;b.textContent='Activer mon code'}else o.remove()}};
  RIC.payer=function(planId){if(!RIC.session){RIC.code(planId);return}if(!RIC.payOuvert()){RIC.code();return}
   const c=RIC.cfg.paiement,ops=Object.keys(OPS).filter(k=>opOk(c,k)),plans=RIC.cfg.plans;let plan=planId&&plans.find(p=>p.id===planId)?planId:plans[0].id,op=ops[0];
   let o=$('#ripayer');if(o)o.remove();o=document.createElement('div');o.id='ripayer';o.className='pmod';document.body.appendChild(o);
@@ -2989,7 +2996,7 @@ ${auto?`    <div class="ri-envoi"><div>Tu paies <b>${fcfa(P.prix_xof)}</b> direc
      Premium = badge doré animé + couronne et halo doré autour de l'avatar ; gratuit = badge clair avec « Passer Premium » */
   if(VIEW==='home'){const prem=RIC.isPremium(),fin=finPremium();
    const h=prem?`<span class="ri-plan p" onclick="RIC.compte()" title="${esc(fin?'Premium jusqu’au '+fin:'Premium')}"><i>👑</i><b>MEMBRE PREMIUM</b></span>${fin?`<span class="ri-planf">jusqu’au ${esc(fin)}</span>`:''}`
-    :`<span class="ri-plan g" onclick="RIC.compte()"><i>🌱</i><b>Version gratuite</b></span>${RIC.paieVisible()?`<span class="ri-up" onclick="RIC.session?RIC.payer():RIC.compte('creer')">Passer Premium ⭐</span>`:''}`;
+    :`<span class="ri-plan g" onclick="RIC.compte()"><i>🌱</i><b>Version gratuite</b></span>${RIC.paieVisible()?`<span class="ri-up" onclick="RIC.session||RIC.parCode()?RIC.payer():RIC.compte('creer')">Passer Premium ⭐</span>`:''}`;
    $$('.hello .nm, .ou-hi > b',app).forEach(nm=>{const x=nm.nextElementSibling;if(x&&x.classList.contains('ri-planw')){if(x.dataset.p!==String(prem)+fin){x.innerHTML=h;x.dataset.p=String(prem)+fin}}else{const d=document.createElement('div');d.className='ri-planw';d.dataset.p=String(prem)+fin;d.innerHTML=h;nm.insertAdjacentElement('afterend',d)}});
    $$('.hello',app).forEach(c=>c.classList.toggle('ri-prem',prem));$$('.ou-ava',app).forEach(a=>a.parentElement.classList.toggle('ri-prem',prem))}
   if(VIEW==='home'){const m=$('#main',app);if(m){if(!$('.ri-anns-haut',m)){const h=annoncesHaut();if(h){const d=document.createElement('div');d.className='ri-anns ri-anns-haut';d.innerHTML=h;m.insertBefore(d,m.firstChild)}}
@@ -4194,7 +4201,38 @@ window.riPresenceNom=f=>{try{return RIC.presence(f)}catch(e){}};
   document.body.appendChild(o);$('#riofX',o).onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};$('#riofVo',o).onclick=()=>offreModal(endroit,titre);
   $('#riofEo',o).onclick=async()=>{$('#riofEo',o).disabled=true;if(!(await OF.essai(apres)))$('#riofEo',o).disabled=false}}
  function reste(au){const s=Math.max(0,au-Date.now()),j=Math.floor(s/864e5),h=Math.floor(s%864e5/36e5),m=Math.floor(s%36e5/6e4);return j?j+' j '+h+' h':h?h+' h '+m+' min':m+' min'}
- function offreModal(endroit,titre){let o=$('#riof');if(o)o.remove();o=document.createElement('div');o.id='riof';o.className='pmod';document.body.appendChild(o);
+ /* ---------- écran « Continuer avec Premium » : pass → WhatsApp de l'administrateur → code ---------- */
+ const DEM='ri_code_dem',demande=()=>{const d=LS.get(DEM,null);return d&&d.nom&&Date.now()-d.t<7*864e5?d:null};
+ OF.obtenir=function(planId){let o=$('#riof');if(o)o.remove();o=document.createElement('div');o.id='riof';o.className='pmod';document.body.appendChild(o);
+  const L=OF.plans(),pr=OF.promo(),st=RIC.statut||{},fr=n=>fcfa(n).replace(/\s/g,' ');let d=demande(),tape='';
+  let sel=(L.find(p=>p.id===planId)||(d&&L.find(p=>p.id===d.id))||L.find(p=>FM(p.id).etiquette)||L[0]||{}).id;
+  let nom=[st.prenom,st.nom].filter(Boolean).join(' ')||(S&&S.name)||'';const sansNom=nom.trim().length<2;
+  const message=()=>{const p=L.find(x=>x.id===sel),niv=S&&S.fil?' ('+[S.fil,S.niv].filter(Boolean).join(' ')+')':'';
+   return `Bonjour, je suis ${nom.trim()}${niv} sur Révision INFAS.\n${p?`Je veux le ${p.nom} (${fr(OF.prix(p))}).`:'Je veux un accès Premium.'}\nComment payer pour obtenir mon code ?`};
+  const etape=(n,t,h)=>`<div class="ri-et"><b class="ri-etn">${n}</b><div class="ri-etc"><div class="ri-ett">${t}</div>${h}</div></div>`;
+  const code=()=>etape(3,'Tape le code reçu',`<div class="ri-codel"><input class="tin" id="riobC" autocapitalize="characters" autocomplete="one-time-code" maxlength="24" placeholder="RI-XXXX-XXXX" aria-label="Code d’activation" value="${esc(tape)}"><button class="btn coral" id="riobA">Activer</button></div>`)+'<div id="riobE" class="small ri-obe" role="alert"></div>';
+  const draw=()=>{const k=$('#riobC',o);if(k)tape=k.value;
+   const pass=`${pr?`<div class="riof-promo">🔥 <b>-${pr.pct} %</b>${pr.titre?' · '+esc(pr.titre):''} · jusqu’au ${esc(jour(pr.au))}</div>`:''}`+L.map(p=>{const m=FM(p.id),px=OF.prix(p),base=+p.__base,barre=px<base?base:(+m.barre>px?+m.barre:0);
+     return `<div class="li ri-opt riof-f ${p.id===sel?'on':''}" role="button" tabindex="0" data-of="${esc(p.id)}"><span class="em">${p.id===sel?'🔘':'⚪'}</span><span class="tx"><b>${esc(p.nom)}${m.etiquette?` <span class="riof-tag">${esc(m.etiquette)}</span>`:''}</b><small>${m.jusqu?'Jusqu’au concours ('+esc(jour(m.jusqu+'T12:00:00'))+')':OF.jours(p)+' jours'}</small></span><span style="text-align:right;white-space:nowrap">${barre?`<s class="muted small">${fcfa(barre)}</s><br>`:''}<b>${fcfa(px)}</b></span></div>`}).join('');
+   const wa=RIC.waAdmin(message());
+   o.innerHTML=`<div class="pbox"><h3>⭐ ${RIC.isPremium()?'Prolonger mon Premium':'Continuer avec Premium'}</h3>${d?`<div class="ri-att">⏳ <b>En attente de ton code.</b> Tu as demandé le ${esc(d.nom)}.</div>${code()}
+     <a class="ri-lien ri-obl" id="riobW" href="${esc(wa)}" target="_blank" rel="noopener">💬 Écrire de nouveau à l’administrateur</a><button class="ri-lien ri-obl" id="riobR">Changer de pass</button>`
+    :`${etape(1,'Choisis ton pass',pass)}${etape(2,'Demande ton code',`${sansNom?`<input class="tin" id="riobN" autocomplete="name" maxlength="80" placeholder="Ton nom et prénom" aria-label="Ton nom et prénom" value="${esc(nom)}" style="margin-bottom:8px">`:''}<a class="btn ri-wab" id="riobW" href="${esc(wa)}" target="_blank" rel="noopener">💬 Écrire à l’administrateur pour obtenir mon code</a><div class="muted small" style="margin-top:4px">WhatsApp s’ouvre. Le message est déjà écrit.</div>`)}${code()}`}
+    <button class="btn light" style="width:100%;margin-top:14px" id="riofX">Plus tard</button></div>`;
+   const E=t=>{$('#riobE',o).textContent=t},W=$('#riobW',o),N=$('#riobN',o);
+   $$('[data-of]',o).forEach(e=>{e.onclick=()=>{sel=e.dataset.of;draw()};e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();e.click()}}});$('#riofX',o).onclick=()=>o.remove();
+   if(N)N.oninput=()=>{nom=N.value;W.href=RIC.waAdmin(message())};
+   const nomOk=()=>{nom=nom.trim().replace(/\s+/g,' ');if(nom.length>1){if(S&&!S.name){S.name=nom;try{save()}catch(e){}}return true}if(d){d=null;draw()}$('#riobE',o).textContent='Écris ton nom et prénom.';const n=$('#riobN',o);if(n)n.focus();return false};
+   W.addEventListener('click',e=>{if(!nomOk()){e.preventDefault();return}W.href=RIC.waAdmin(message());const p=L.find(x=>x.id===sel);RIC.track('contact_admin',{motif:'code',plan:sel});d={id:sel,nom:p?p.nom:'Premium',t:Date.now()};LS.set(DEM,d);setTimeout(()=>{if(document.body.contains(o))draw()},600)});
+   if($('#riobR',o))$('#riobR',o).onclick=()=>{d=null;LS.set(DEM,null);draw()};
+   const C=$('#riobC',o),A=$('#riobA',o);C.onkeydown=e=>{if(e.key==='Enter')A.click()};
+   A.onclick=async()=>{const v=C.value.trim(),f=RIC.codeForme(v);if(f){E(f);return}if(!nomOk())return;A.disabled=true;A.textContent='…';E('');let er='';
+    if(!RIC.session)try{await RIC.anonyme(nom)}catch(e){er=RIC.codeAnonErr(e)}
+    if(!er)er=await RIC.activerCode(v,nom);if(er){E(er);A.disabled=false;A.textContent='Activer'}else{LS.set(DEM,null);o.remove()}}};
+  draw();o.onclick=e=>{if(e.target===o)o.remove()}};
+ const _payer1=RIC.payer;RIC.payer=function(planId){return RIC.parCode()?OF.obtenir(planId):_payer1.apply(this,arguments)};
+ const _code1=RIC.code;RIC.code=function(planId){return RIC.parCode()?OF.obtenir(planId):_code1.apply(this,arguments)};
+ function offreModal(endroit,titre){if(RIC.parCode())return OF.obtenir();let o=$('#riof');if(o)o.remove();o=document.createElement('div');o.id='riof';o.className='pmod';document.body.appendChild(o);
   const c=cfg()||{},L=OF.plans(),pr=OF.promo(),payOk=RIC.payOuvert(),par=(c.parent||{}).actif!==false&&payOk,admin=((E.content&&E.content.commu)||{}).admin;
   let sel=(L.find(p=>FM(p.id).etiquette)||L[0]||{}).id;
   const draw=()=>{const D=(c.debloquer||{}).texte;
@@ -4221,7 +4259,7 @@ window.riPresenceNom=f=>{try{return RIC.presence(f)}catch(e){}};
  OF.offre=offreModal;
  OF.attendre=f=>{attente={f,t:Date.now()}};
  /* l'ancien écran « contenu Premium » passe par le nouvel écran quand les offres sont réglées */
- const _pw=RIC.paywall;RIC.paywall=function(key,what){if(actif())return OF.debloquer('contenu',what);return _pw.apply(this,arguments)};
+ const _pw=RIC.paywall;RIC.paywall=function(key,what){if(actif())return OF.debloquer('contenu',what);if(RIC.parCode()){RIC.track('offre_vue',{cle:key});return OF.obtenir()}return _pw.apply(this,arguments)};
  /* reprise de l'action en attente dès que le Premium est actif (paiement, code ou essai) */
  let nSync=0;setInterval(()=>{if(!attente)return;if(Date.now()-attente.t>45*60e3){attente=null;return}
   if(vraiPrem()){const f=attente.f;attente=null;try{f()}catch(e){}return}if(++nSync%3===0&&RIC.session&&RIC.syncCompte)RIC.syncCompte()},5e3);
