@@ -1,7 +1,7 @@
 {
- "v": "b50b0e7daf",
+ "v": "a440de1a5b",
  "date": "2026-12-24",
- "sig": "fe579db3d41261dd5eb8b5cc324e40665c72f0bb",
+ "sig": "df4897b4c87e448492b730c5812d2ba5402455c6",
  "notes": [
   {
    "t": "Nouvelle mise à jour"
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "a440de1a5b",
+   "date": "2026-12-24",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "b50b0e7daf",
    "date": "2026-12-24",
    "notes": [
@@ -204,15 +213,6 @@
    "notes": [
     {
      "t": "Nouveau : un bouton pour mettre à jour l'appli"
-    }
-   ]
-  },
-  {
-   "v": "2fc7e35309",
-   "date": "2026-12-22",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
     }
    ]
   }
