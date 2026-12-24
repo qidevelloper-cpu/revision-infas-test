@@ -1,10 +1,10 @@
 {
- "v": "e9e2d8de8a",
- "date": "2026-12-23",
- "sig": "bc4fb9573a0855e6d1c6b7d8d5c7ab7bfa428a9f",
+ "v": "b50b0e7daf",
+ "date": "2026-12-24",
+ "sig": "fe579db3d41261dd5eb8b5cc324e40665c72f0bb",
  "notes": [
   {
-   "t": "Joyeuses fêtes ! Nouveau décor et sujets rangés par licence"
+   "t": "Nouvelle mise à jour"
   }
  ],
  "mats": {
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "b50b0e7daf",
+   "date": "2026-12-24",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "e9e2d8de8a",
    "date": "2026-12-23",
    "notes": [
@@ -204,23 +213,6 @@
    "notes": [
     {
      "t": "Nouvelle mise à jour"
-    }
-   ]
-  },
-  {
-   "v": "280997475a",
-   "date": "2026-12-08",
-   "notes": [
-    {
-     "t": "Corrections en Chirurgie (Prépa D.E)"
-    },
-    {
-     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-     "m": "xmvkq4zed"
-    },
-    {
-     "t": "🔄 Cours mis à jour : Tous les sujets prépa D.E",
-     "m": "xprepade"
     }
    ]
   }
