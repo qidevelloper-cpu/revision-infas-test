@@ -1943,7 +1943,7 @@ const planNom = id => (DB.plans.find(p=>p.id===id)||{}).nom || id;
 let CPART=null, CPART_ERR='', CPART_OUV={};
 async function chargerCpart(){ if(MODE!=='supabase'||!SB){ CPART=null; return; } try{ const {data,error}=await SB.rpc('lister_codes_partages'); if(error) throw error; CPART=data||[]; CPART_ERR=''; }catch(e){ CPART=[]; CPART_ERR=/function|PGRST|404/.test(String(e&&e.message||e))?'Lance d’abord supabase/codes/3_codes_partages.sql dans Supabase (SQL Editor → Run).':frErr(e); } }
 function cpartEtat(c){ if(c.annule) return ['Arrêté','warn']; if(new Date(c.active_jusqu)<new Date()) return ['Expiré','warn']; if(c.activations>=c.max_personnes) return ['Complet','warn']; return ['Actif','ok']; }
-function cpartTexte(c){ return `🎁 Révision INFAS : code Premium « ${c.code} » (${c.jours} jour${c.jours>1?'s':''} gratuits).\nDans l’appli : touche « Passer Premium » puis « J’ai un code », et tape ${c.code}.\nÀ activer avant le ${dfr(c.active_jusqu,{day:'numeric',month:'long'})} à ${hfr(c.active_jusqu)} · ${c.max_personnes} personne${c.max_personnes>1?'s':''} maximum.`; }
+function cpartTexte(c){ return `🎁 Révision INFAS : code Premium « ${c.code} » (${c.jours} jour${c.jours>1?'s':''} gratuits).\nDans l’appli : touche « J’ai un code » (à l’accueil ou dans Mon compte), et tape ${c.code}.\nÀ activer avant le ${dfr(c.active_jusqu,{day:'numeric',month:'long'})} à ${hfr(c.active_jusqu)} · ${c.max_personnes} personne${c.max_personnes>1?'s':''} maximum.`; }
 function cpartCard(){
   if(MODE!=='supabase') return '';
   const f = UI.cpartF || {}, plans = (DB.plans||[]).filter(p=>p.actif);
@@ -2029,14 +2029,28 @@ VIEWS.paiements = ()=>{
 /* ---------- codes d'activation à usage unique (supabase/codes/1_codes.sql) ---------- */
 let CODES = null, CODES_ERR = '', CODES_NEUFS = [];
 async function chargerCodes(){ if(MODE!=='supabase'||!SB){ CODES=null; return; } try{ const {data,error}=await SB.rpc('lister_codes',{p_limite:500}); if(error) throw error; CODES=data||[]; CODES_ERR=''; }catch(e){ CODES=[]; CODES_ERR=/function|PGRST|404/.test(String(e&&e.message||e))?'Lancez d’abord supabase/codes/1_codes.sql dans Supabase.':frErr(e); } }
-function waCode(code, planNomTxt, tel){ let n=String(tel||'').replace(/[^0-9]/g,''); if(/^0\d{9}$/.test(n)) n='225'+n; const t=`Bonjour ! Voici ton code d’activation Révision INFAS (${planNomTxt}) : ${code}\nDans l’appli : touche « Passer Premium » (ou Mon compte → 🎟️ J’ai un code d’activation), écris ton nom puis le code. Pas besoin de compte Google. Bonne révision !`; return 'https://wa.me/'+(n||'')+'?text='+encodeURIComponent(t); }
-function codesCard(){
-  const cmois = UI.codesMois||1, fd = UI.codesD||0, f = UI.codesF||'libres', L=(CODES||[]).filter(c=>!fd||moisDe(c.plan)===fd).filter(c=>f==='tous'||(f==='libres'&&!c.utilise_at&&!c.annule)||(f==='utilises'&&c.utilise_at)||(f==='annules'&&c.annule&&!c.utilise_at));
-  const n = k=>(CODES||[]).filter(c=>k==='libres'?!c.utilise_at&&!c.annule:k==='utilises'?!!c.utilise_at:c.annule&&!c.utilise_at).length;
+/* lien d'activation : l'élève le touche et son Pass s'ouvre tout seul (sur iPhone, l'appli lui fait d'abord copier le code). Le code est après « # » : il n'est jamais envoyé au site. */
+const lienCode = code => (/\/revision-infas-test\//.test(location.href) ? CP_TEST+'#pass=' : 'https://revisioninfas.org/pass/#')+encodeURIComponent(code);
+function waCode(code, planNomTxt, tel){ let n=String(tel||'').replace(/[^0-9]/g,''); if(/^0\d{9}$/.test(n)) n='225'+n;
+  const c=(CODES||[]).find(x=>x.code===code), rendu=c&&c.reactive_at;
+  const t=`${rendu?'Bonjour, ton code est de nouveau utilisable'+(c.jours_restants?' pour les '+c.jours_restants+' jours qui te restaient':'')+'.':'Bonjour, merci pour ton paiement 🙏'}\n\nTouche ce lien pour ouvrir ton ${planNomTxt} :\n${lienCode(code)}\n\nSi le lien ne marche pas, ouvre l’appli, touche « J’ai un code » et écris : ${code}\n\nCe lien marche une seule fois : ne le partage pas.`;
+  return 'https://wa.me/'+(n||'')+'?text='+encodeURIComponent(t); }
+/* jours qui restent sur un code utilisé ; null si le serveur ne le dit pas encore (supabase/codes/5_reactiver_jours_restants.sql) */
+const resteCode = c => c.fin===undefined || c.fin===null ? null : Math.max(0, Math.ceil((Date.parse(c.fin)-Date.now())/DAY));
+const codeTexte = t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function codesLignes(){
+  const fd = UI.codesD||0, f = UI.codesF||'libres', q = codeTexte((UI.codesQ||'').trim());
+  /* une recherche regarde tous les codes, quel que soit le filtre */
+  const L = q ? (CODES||[]).filter(c=>codeTexte(c.code+' '+c.code.replace(/-/g,'')+' '+(c.eleve||'')+' '+(c.note||'')).includes(q)) : (CODES||[]).filter(c=>!fd||moisDe(c.plan)===fd).filter(c=>f==='tous'||(f==='libres'&&!c.utilise_at&&!c.annule)||(f==='utilises'&&c.utilise_at)||(f==='annules'&&c.annule&&!c.utilise_at));
   const ligne = c=>`<div class="coderow ${c.utilise_at?'used':c.annule?'off':''}"><div class="cc"><b class="code">${esc(c.code)}</b>${moisDe(c.plan)?`<span class="cduree m${moisDe(c.plan)}">${moisDe(c.plan)} mois</span>`:`<small>${esc(c.plan_nom||planNom(c.plan))}</small>`}<small>${c.note?esc(c.note)+' · ':''}créé le ${dfr(c.cree_at,{day:'numeric',month:'short'})}</small>
-      ${c.utilise_at?`<small class="ok">✅ Utilisé par ${esc(c.eleve||'un élève')} le ${dfr(c.utilise_at,{day:'numeric',month:'short'})} à ${hfr(c.utilise_at)}</small>`:c.annule?'<small class="bad">Annulé</small>':''}${c.reactive_at?`<small>↺ réactivé le ${dfr(c.reactive_at,{day:'numeric',month:'short'})}</small>`:''}</div>
-      ${c.utilise_at?`<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn sm" data-creact="${esc(c.code)}" data-celeve="${esc(c.eleve||'')}" title="L’élève a changé de téléphone : le code redevient utilisable une fois">↺ Réactiver</button></div>`:''}${!c.utilise_at&&!c.annule?`<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn sm" data-ccopy="${esc(c.code)}">Copier</button><button class="btn sm wa" data-cwa="${esc(c.code)}" data-cplan="${esc(c.plan_nom||planNom(c.plan))}">💬 WhatsApp</button><button class="btn sm" data-cann="${esc(c.code)}">Annuler</button></div>`:''}</div>`;
-  return `<div class="card" style="margin-top:18px" id="codes"><div class="cardhead"><div class="grow"><h3>🎟️ Codes d’activation</h3><p class="sub">Un code = 1, 3 ou 6 mois de Premium, utilisable une seule fois. Envoyez-le par WhatsApp à l’élève qui a payé (Mobile Money, espèces, revendeur, cadeau) : il le tape dans l’appli et son Premium s’active aussitôt.</p></div></div>
+      ${c.utilise_at?`<small class="ok">✅ Utilisé par ${esc(c.eleve||'un élève')} le ${dfr(c.utilise_at,{day:'numeric',month:'short'})} à ${hfr(c.utilise_at)}</small>`:c.annule?'<small class="bad">Annulé</small>':''}${c.utilise_at&&resteCode(c)!==null?`<small>${resteCode(c)?'⏳ '+resteCode(c)+' jour'+(resteCode(c)>1?'s':'')+' restants':'Pass terminé'}</small>`:''}${c.reactive_at?`<small>↺ réactivé ${(c.reactivations||1)>1?c.reactivations+' fois, ':''}le ${dfr(c.reactive_at,{day:'numeric',month:'short'})}${!c.utilise_at&&c.jours_restants?' : rend '+c.jours_restants+' jours':''}</small>`:''}</div>
+      ${c.utilise_at&&resteCode(c)!==0?`<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn sm" data-creact="${esc(c.code)}" data-celeve="${esc(c.eleve||'')}" title="L’élève a changé de téléphone : le code redevient utilisable une fois">↺ Réactiver</button></div>`:''}${!c.utilise_at&&!c.annule?`<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn sm" data-ccopy="${esc(c.code)}">Copier le code</button><button class="btn sm wa" data-cwa="${esc(c.code)}" data-cplan="${esc(c.plan_nom||planNom(c.plan))}">💬 Envoyer le lien</button><button class="btn sm" data-clien="${esc(c.code)}">🔗 Copier le lien</button><button class="btn sm" data-cann="${esc(c.code)}">Annuler</button></div>`:''}</div>`;
+  return L.map(ligne).join('')||`<p class="sub">${q?'Aucun code trouvé pour cette recherche.':'Aucun code dans cette liste.'}</p>`;
+}
+function codesCard(){
+  const cmois = UI.codesMois||1, fd = UI.codesD||0, f = UI.codesF||'libres';
+  const n = k=>(CODES||[]).filter(c=>k==='libres'?!c.utilise_at&&!c.annule:k==='utilises'?!!c.utilise_at:c.annule&&!c.utilise_at).length;
+  return `<div class="card" style="margin-top:18px" id="codes"><div class="cardhead"><div class="grow"><h3>🎟️ Codes d’activation</h3><p class="sub">Un code = 1, 3 ou 6 mois de Premium, utilisable une seule fois. Envoyez-le par WhatsApp à l’élève qui a payé (Mobile Money, espèces, revendeur, cadeau) : il touche le lien (ou tape le code) et son Premium s’active aussitôt.</p></div></div>
     ${MODE!=='supabase'?`<div class="msg warn">Connectez le tableau de bord à Supabase pour créer des codes.</div>`:CODES_ERR?`<div class="msg bad">${esc(CODES_ERR)}</div>`:`
     <div class="codeform"><div style="flex:1 1 100%"><span class="lbl">Durée du code</span><div class="cdurees" role="radiogroup" aria-label="Durée du code">${PASS_STD.map(x=>{ const p=passDe(x.mois), dispo=(CODES||[]).filter(c=>!c.utilise_at&&!c.annule&&moisDe(c.plan)===x.mois).length;
         return `<button role="radio" aria-checked="${cmois===x.mois}" class="${cmois===x.mois?'on':''}" data-cmois="${x.mois}"><b>${x.mois} mois</b><span>${p&&p.actif?fcfa(p.prix):'🎁 offert'}</span><small>${dispo} disponible${dispo>1?'s':''}</small></button>`; }).join('')}</div></div>
@@ -2045,9 +2059,10 @@ function codesCard(){
       <div style="align-self:flex-end"><button class="btn pri" id="cgo">Créer 1 code de ${cmois} mois</button></div></div>
     ${CODES_NEUFS.length?`<div class="codesneufs"><b>Codes créés :</b> ${CODES_NEUFS.length} <button class="btn sm" id="ccopyall">Tout copier</button><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${CODES_NEUFS.map(c=>`<span class="code big">${esc(c)}</span>`).join('')}</div>
       <label class="lbl" for="ctel" style="margin-top:10px">Numéro WhatsApp de l’élève (facultatif, pour envoyer directement)</label><input class="field" id="ctel" inputmode="tel" placeholder="Ex. 07 01 02 03 04" style="max-width:260px"></div>`:''}
-    <div class="chips" style="margin:14px 0 10px">${[['libres','Disponibles'],['utilises','Utilisés'],['annules','Annulés'],['tous','Tous']].map(([v,l])=>`<button class="chip ${f===v?'on':''}" data-cf="${v}">${l}${v!=='tous'?' · '+n(v):''}</button>`).join('')}<button class="btn sm" id="creload" style="margin-left:auto">Actualiser</button></div>
+    <input class="field" id="cq" type="search" placeholder="🔎 Chercher un code, un nom, une note" aria-label="Chercher un code" value="${esc(UI.codesQ||'')}" style="margin-top:14px">
+    <div class="chips" style="margin:10px 0 10px">${[['libres','Disponibles'],['utilises','Utilisés'],['annules','Annulés'],['tous','Tous']].map(([v,l])=>`<button class="chip ${f===v?'on':''}" data-cf="${v}">${l}${v!=='tous'?' · '+n(v):''}</button>`).join('')}<button class="btn sm" id="creload" style="margin-left:auto">Actualiser</button></div>
     <div class="chips" style="margin:0 0 12px">${[[0,'Toutes'],[1,'1 mois'],[3,'3 mois'],[6,'6 mois']].map(([v,l])=>`<button class="chip ${fd===v?'on':''}" data-cd="${v}">${l}</button>`).join('')}</div>
-    <div class="codelist">${CODES===null?'<p class="sub">Chargement…</p>':L.map(ligne).join('')||'<p class="sub">Aucun code dans cette liste.</p>'}</div>`}
+    <div class="codelist">${CODES===null?'<p class="sub">Chargement…</p>':codesLignes()}</div>`}
   </div>`;
 }
 function bindCodes(){
@@ -2068,10 +2083,24 @@ function bindCodes(){
       CODES_NEUFS=data.codes||[]; audit(`${CODES_NEUFS.length} code${CODES_NEUFS.length>1?'s':''} d’activation créé${CODES_NEUFS.length>1?'s':''}`, data.plan+(note?' · '+note:'')); await chargerCodes(); render(); toast(`${CODES_NEUFS.length} code${CODES_NEUFS.length>1?'s':''} créé${CODES_NEUFS.length>1?'s':''}.`);
     }catch(e){ toast(frErr(e)); $('#cgo').disabled=false; } };
   if($('#ccopyall')) $('#ccopyall').onclick=()=>cp(CODES_NEUFS.join('\n'));
-  document.querySelectorAll('[data-ccopy]').forEach(b=>b.onclick=()=>cp(b.dataset.ccopy));
-  document.querySelectorAll('[data-cwa]').forEach(b=>b.onclick=()=>{ const tel=($('#ctel')||{}).value||''; window.open(waCode(b.dataset.cwa,b.dataset.cplan,tel),'_blank','noopener'); });
   document.querySelectorAll('.codesneufs .code').forEach(el=>el.onclick=()=>cp(el.textContent));
-  document.querySelectorAll('[data-creact]').forEach(b=>b.onclick=()=>confirmModal('Réactiver ce code ?',`À utiliser si ${b.dataset.celeve||'l’élève'} a changé de téléphone ou effacé son navigateur. Le code ${b.dataset.creact} redevient utilisable une fois ; l’accès Premium de l’ancien téléphone s’arrête. L’élève retape son nom et le même code.`,'Réactiver',async()=>{ closeModal(); try{ const {data,error}=await SB.rpc('reactiver_code',{p_code:b.dataset.creact}); if(error) throw error; if(!data||!data.ok) throw new Error('Code introuvable ou pas encore utilisé.'); audit('Code d’activation réactivé', b.dataset.creact); await chargerCodes(); render(); toast('Code réactivé : l’élève peut le retaper.'); }catch(e){ toast(/function|PGRST|404/.test(String(e&&e.message||e))?'Lancez d’abord supabase/codes/2_sans_compte.sql dans Supabase.':frErr(e)); } }));
+  if($('#cq')) $('#cq').oninput = e=>{ UI.codesQ = e.target.value; document.querySelector('.codelist').innerHTML = codesLignes(); bindLignes(); };
+  bindLignes();
+}
+function bindLignes(){
+  const cp = t=>{ navigator.clipboard.writeText(t).then(()=>toast('Copié.')).catch(()=>toast('Copie impossible : sélectionne le texte.')); };
+  document.querySelectorAll('[data-ccopy]').forEach(b=>b.onclick=()=>cp(b.dataset.ccopy));
+  document.querySelectorAll('[data-clien]').forEach(b=>b.onclick=()=>cp(lienCode(b.dataset.clien)));
+  document.querySelectorAll('[data-cwa]').forEach(b=>b.onclick=()=>{ const tel=($('#ctel')||{}).value||''; window.open(waCode(b.dataset.cwa,b.dataset.cplan,tel),'_blank','noopener'); });
+  document.querySelectorAll('[data-creact]').forEach(b=>b.onclick=()=>{ const c=(CODES||[]).find(x=>x.code===b.dataset.creact)||{code:b.dataset.creact}, j=resteCode(c), nb=c.reactivations||(c.reactive_at?1:0);
+    confirmModal('Réactiver ce code ?', `<b>${esc(c.code)}</b><br>Élève : <b>${esc(c.eleve||'nom inconnu')}</b>${c.utilise_at?', activé le '+dfr(c.utilise_at,{day:'numeric',month:'long'}):''}.${c.note?'<br>Ta note : '+esc(c.note):''}
+      <br><br>${j===null?'⚠️ Colle d’abord <b>supabase/codes/5_reactiver_jours_restants.sql</b> dans Supabase : sans lui, le code redonne toute la durée.':'Il lui reste <b>'+j+' jour'+(j>1?'s':'')+'</b> : le code rendra seulement ces jours.'}
+      ${nb?'<br><br>⚠️ <b>Ce code a déjà été réactivé '+nb+' fois.</b> L’élève le donne peut-être à un ami : demande-lui pourquoi.':''}
+      <br><br>L’accès de l’ancien téléphone s’arrête tout de suite. L’élève retouche son lien, ou retape le même code.`, 'Réactiver', async()=>{ closeModal();
+      try{ const {data,error}=await SB.rpc('reactiver_code',{p_code:c.code}); if(error) throw error;
+        if(!data||!data.ok) throw new Error(data&&data.raison==='fini' ? 'Ce Pass est déjà terminé : rien à rendre. Vends un nouveau code.' : 'Code introuvable ou pas encore utilisé.');
+        audit('Code d’activation réactivé', c.code+(data.jours?' · '+data.jours+' j':'')); await chargerCodes(); render(); toast(data.jours ? 'Code réactivé pour '+data.jours+' jour'+(data.jours>1?'s':'')+'.' : 'Code réactivé : l’élève peut le retaper.'); }
+      catch(e){ toast(/function|PGRST|404/.test(String(e&&e.message||e))?'Lance d’abord supabase/codes/2_sans_compte.sql dans Supabase.':frErr(e)); } }); });
   document.querySelectorAll('[data-cann]').forEach(b=>b.onclick=()=>confirmModal('Annuler ce code ?',`Le code ${b.dataset.cann} ne pourra plus être utilisé.`,'Annuler le code',async()=>{ closeModal(); try{ const {error}=await SB.rpc('annuler_code',{p_code:b.dataset.cann}); if(error) throw error; audit('Code d’activation annulé', b.dataset.cann); await chargerCodes(); render(); toast('Code annulé.'); }catch(e){ toast(frErr(e)); } }));
 }
 AFTER.paiements = ()=>{
