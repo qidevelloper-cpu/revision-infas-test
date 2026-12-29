@@ -2696,6 +2696,7 @@ const RIC={
     (même domaine), donc les réglages simulés ne sont jamais enregistrés. Un mode déjà choisi au tableau de bord est gardé. */
  const SITE_TEST=/\/revision-infas-test\//.test(location.pathname);
  const PASS_TEST=[{de:27,a:32,nom:'Pass 1 mois',prix_xof:500},{de:84,a:95,nom:'Pass 3 mois',prix_xof:1000}];
+ RIC.SITE_TEST=SITE_TEST;RIC.sansPass=()=>SITE_TEST&&LS.get('ri_test_sans_pass',0)===1;
  function commePaye(c){if(!SITE_TEST)return c;
   const o=c.offres||{},r=Object.assign({},c,{paiement:Object.assign({},c.paiement,{visible:true,atlas:true})});
   if(['standard','concours','perso'].includes(o.mode))return r;
@@ -5751,12 +5752,12 @@ const RIATLAS=(function(){
  /* matière de l'appli → rubrique de l'atlas (lettre retenue par l'atlas) */
  const RUBRIQUES={xmvkq5pc5:'g',xmvkq5tml:'n',xmvkq5y0h:'o',xmvkq62d4:'c',endo:'e',orl:'s',xmvm9jr75:'s',dermato:'d',xmvkq5l1e:'m',xmedann:'m',pathotrop:'m',chir:'k',xchir2:'k'};
  const VUE='data:image/webp;base64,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';
- let boite=null,cadre=null,ouvert='',adresse='',veille=0,envoi=null,dernier=null,sansComplet=false;
+ let boite=null,cadre=null,ouvert='',adresse='',veille=0,dernier=null,sansComplet=false;   /* sansComplet : Pass actif, mais l'atlas gratuit est montré en attendant le complet */
 
  const visible=()=>!RIC.off()&&RIC.paieVisible()&&((RIC.cfg&&RIC.cfg.paiement)||{}).atlas===true;
  /* contrôle rapide pour l'écran ; le serveur refait le contrôle avant de donner le fichier complet */
  /* même Pass et même code que les questions de l'appli : la date de fin vient du compte */
- const actif=()=>{const s=RIC.statut;return!!(RIC.session&&s&&s.statut!=='bloque'&&s.premium_fin&&new Date(s.premium_fin)>new Date())};
+ const actif=()=>{const s=RIC.statut;return!RIC.sansPass()&&!!(RIC.session&&s&&s.statut!=='bloque'&&s.premium_fin&&new Date(s.premium_fin)>new Date())};
  const fini=()=>{const s=RIC.statut;return!RIC.session||!!(s&&(s.statut==='bloque'||!s.premium_fin||new Date(s.premium_fin)<=new Date()))};
 
  /* ---------- fichiers gardés sur le téléphone ---------- */
@@ -5779,7 +5780,13 @@ const RIATLAS=(function(){
  async function dechiffrer(octets,cle){const s=crypto.subtle,k=await s.importKey('raw',cle,'AES-GCM',false,['decrypt']);
   try{return new Uint8Array(await s.decrypt({name:'AES-GCM',iv:octets.subarray(0,12),additionalData:new TextEncoder().encode(FICHIERS.complet.nom)},k,octets.subarray(12)))}catch(e){throw erreur('abime')}}
  const degonfler=async gz=>typeof DecompressionStream==='function'?new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).blob():new Blob([riInflate(gz,FICHIERS.complet.taille)]);
- async function telecharger(k,avance){const F=FICHIERS[k],arret=new AbortController();envoi=arret;
+ /* un seul téléchargement par fichier : l'écran et l'arrière-plan suivent le même, et il continue si l'élève ferme l'atlas */
+ const vols={};
+ function telecharger(k,avance){let v=vols[k];
+  if(!v){v=vols[k]={suivi:[],part:0};v.promesse=recevoir(k,x=>{v.part=x;v.suivi.forEach(f=>f(x))}).finally(()=>{delete vols[k]})}
+  if(avance){v.suivi.push(avance);avance(v.part)}
+  return v.promesse}
+ async function recevoir(k,avance){const F=FICHIERS[k],arret=new AbortController();
   const cle=k==='complet'?await demanderCle():null;
   let garde=setTimeout(()=>arret.abort(),ATTENTE);const vivant=()=>{clearTimeout(garde);garde=setTimeout(()=>arret.abort(),ATTENTE)};
   try{const r=await fetch(adresseDe(k),{signal:arret.signal,cache:'no-store'});if(!r.ok)throw erreur('reseau');
@@ -5789,20 +5796,28 @@ const RIATLAS=(function(){
    if(cle)blob=await degonfler(await dechiffrer(new Uint8Array(await blob.arrayBuffer()),cle));
    if(!await conforme(blob,F))throw erreur('abime');
    blob=new Blob([blob],{type:'text/html;charset=utf-8'});await garder(k,blob);return blob}
-  finally{clearTimeout(garde);if(envoi===arret)envoi=null}}
+  finally{clearTimeout(garde)}}
  async function conforme(blob,F){if(blob.size!==F.taille)return false;if(!(window.crypto&&crypto.subtle))return true;
   const h=new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()));return[...h].map(x=>x.toString(16).padStart(2,'0')).join('')===F.sha}
+
+ /* ---------- atlas complet : préparé en arrière-plan dès que le Pass est actif, sans rien demander à l'élève (choix de Daniel, 29/12/2026) ---------- */
+ const ESSAIS_JOUR=3,PAUSE=10*60e3;let dernierEssai=0;   /* connexion qui coupe : au plus 3 essais par jour, pour ne pas vider le forfait */
+ const compteur=()=>{let e;try{e=JSON.parse(localStorage.getItem('atlas:essais'))}catch(x){/* illisible : on repart de zéro */}const j=new Date().toDateString();return e&&e.j===j?e:{j,n:0}};
+ async function preparer(){
+  if(vols.complet||!visible()||!actif()||!navigator.onLine||Date.now()-dernierEssai<PAUSE)return;
+  const e=compteur();if(e.n>=ESSAIS_JOUR)return;dernierEssai=Date.now();
+  if(await lire('complet')||vols.complet)return;
+  e.n++;try{localStorage.setItem('atlas:essais',JSON.stringify(e))}catch(x){/* mémoire pleine : la pause de 10 min suffit */}
+  try{await telecharger('complet');RIC.track('atlas_pret',{})}catch(x){if(x.code!=='ferme'&&x.code!=='refus')RIERR.noter('atlas:fond',x)}}
+ {const _sync=RIC.syncCompte;RIC.syncCompte=async function(){const x=await _sync.apply(this,arguments);preparer();return x}}
+ addEventListener('online',()=>setTimeout(preparer,5e3));
 
  /* ---------- écran ---------- */
  const ecran=html=>{const e=boite.querySelector('.atl-e');e.hidden=false;e.innerHTML=html;const b=e.querySelector('button');if(b)b.focus({preventScroll:true})};
  const sur=(id,f)=>{const b=boite.querySelector('#'+id);if(b)b.onclick=f};
- function propose(k){const F=FICHIERS[k];
-  if(!navigator.onLine)return panne('hors');
-  ecran(`<div class="atl-i" aria-hidden="true">${k==='complet'?'🔓':'🦴'}</div><h2>${k==='complet'?'Ton atlas complet est prêt':'Atlas 3D'}</h2><p>À télécharger une seule fois : environ <b>${F.mo}&nbsp;Mo</b>. Ensuite, il marche sans internet.</p>
-   <button class="btn coral" id="atlOui">Télécharger</button><button class="btn light" id="atlNon">${k==='complet'?'Rester sur l’atlas gratuit':'Plus tard'}</button>`);
-  sur('atlOui',()=>lancer(k));sur('atlNon',()=>{if(k!=='complet')return fermer();sansComplet=true;montrer('gratuit')})}
  async function lancer(k){const ici=boite;
-  ecran('<div class="atl-i" aria-hidden="true">⬇️</div><h2>Téléchargement…</h2><div class="atl-b" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Téléchargement de l’atlas"><i></i></div><p id="atlP">0 %</p><button class="btn light" id="atlX">Annuler</button>');
+  if(!navigator.onLine)return panne('hors',k);
+  ecran('<div class="atl-i" aria-hidden="true">🦴</div><h2>'+(k==='complet'?'Ton atlas complet arrive…':'L’atlas se prépare…')+'</h2><div class="atl-b" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Téléchargement de l’atlas"><i></i></div><p id="atlP">0 %</p><button class="btn light" id="atlX">Fermer</button>');
   sur('atlX',fermer);
   try{const b=await telecharger(k,v=>{if(boite!==ici)return;const n=Math.round(v*100),p=ici.querySelector('#atlP'),t=ici.querySelector('.atl-b');if(p)p.textContent=n<100?n+' %':'Vérification…';if(t){t.setAttribute('aria-valuenow',n);t.firstChild.style.width=n+'%'}});
    if(boite===ici)afficher(k,b)}
@@ -5818,11 +5833,15 @@ const RIATLAS=(function(){
  function afficher(k,blob){const e=boite.querySelector('.atl-e');if(cadre)cadre.remove();if(adresse)URL.revokeObjectURL(adresse);
   adresse=URL.createObjectURL(blob);cadre=document.createElement('iframe');cadre.className='atl-c';cadre.title='Atlas 3D';cadre.allow='autoplay; fullscreen';cadre.src=adresse;
   cadre.onload=()=>{e.hidden=true;e.innerHTML='';try{cadre.contentWindow.focus()}catch(x){/* l'élève touche l'écran */}};boite.appendChild(cadre);ouvert=k;dernier=null}
- async function montrer(k){const ici=boite,pass=actif()&&!sansComplet;k=k||(pass?'complet':'gratuit');
+ async function montrer(k,demande){const ici=boite,pass=actif()&&!sansComplet;k=k||(pass?'complet':'gratuit');
   ecran('<div class="atl-i" aria-hidden="true">🦴</div><h2>Ouverture de l’atlas…</h2>');
   if(fini())await effacer('complet');
   const b=await lire(k);if(boite!==ici)return;
-  if(b)afficher(k,b);else propose(k)}
+  if(b)return afficher(k,b);
+  /* le complet n'est pas encore là : l'atlas gratuit déjà reçu s'ouvre tout de suite, le complet arrive derrière */
+  const g=k==='complet'&&!demande&&await lire('gratuit');if(boite!==ici)return;
+  if(g){sansComplet=true;afficher('gratuit',g);preparer();return}
+  lancer(k)}
 
  function ouvrir(rub){if(boite||!visible())return;sansComplet=false;
   if(rub)try{localStorage.setItem('atlas:onglet',rub)}catch(e){/* mémoire pleine : l'atlas s'ouvre sur sa dernière rubrique */}
@@ -5831,7 +5850,7 @@ const RIATLAS=(function(){
   try{history.pushState({atlas:1},'')}catch(e){/* le bouton Fermer reste */}
   veille=setInterval(()=>{if(cadre&&dernier!==null&&dernier!==(actif()&&!sansComplet))etat()},1500);
   RIC.track('atlas_ouvert',{pass:actif()?1:0,rub:rub||''});montrer()}
- function retirer(){if(!boite)return;if(envoi)envoi.abort();clearInterval(veille);boite.remove();boite=cadre=null;ouvert='';if(adresse){URL.revokeObjectURL(adresse);adresse=''}
+ function retirer(){if(!boite)return;clearInterval(veille);boite.remove();boite=cadre=null;ouvert='';if(adresse){URL.revokeObjectURL(adresse);adresse=''}
   document.documentElement.classList.remove('atl-on')}
  /* bouton Fermer : on retire aussi l'étape ajoutée à l'historique ; le « retour » qui suit ne doit rien fermer d'autre */
  let attendu=false;
@@ -5841,7 +5860,8 @@ const RIATLAS=(function(){
 
  /* ---------- messages échangés avec l'atlas ---------- */
  const etat=()=>{if(!cadre)return;const a=actif()&&!sansComplet;
-  if(ouvert==='complet'&&!a){dernier=a;montrer('gratuit');effacer('complet');return}
+  if(ouvert==='complet'&&!a){dernier=a;montrer('gratuit');return}
+  if(ouvert==='gratuit'&&a){dernier=a;montrer('complet',true);return}   /* code activé pendant que l'atlas est ouvert */
   dernier=a;cadre.contentWindow.postMessage({type:'atlas:pass',actif:a},location.origin)};
  function demander(mois){const O=RIC.offres,P=O.plans().find(p=>Math.round(O.jours(p)/30)===mois);
   if(!P){O.obtenir();return}
@@ -5850,7 +5870,7 @@ const RIATLAS=(function(){
  addEventListener('message',e=>{if(!cadre||e.source!==cadre.contentWindow||e.origin!==location.origin)return;const d=e.data;
   if(d==='atlas:fermer')return fermer();if(!d)return;
   if(d.type==='atlas:pass-etat')etat();
-  else if(d.type==='atlas:complet')montrer('complet');
+  else if(actif()&&/^atlas:(complet|pass-demande|pass-code)$/.test(d.type)){sansComplet=false;montrer('complet',true)}   /* Pass actif : un cadenas touché mène au complet, jamais au paiement */
   else if(d.type==='atlas:pass-demande')demander(+d.mois);
   else if(d.type==='atlas:pass-code')RIC.offres.obtenir(null,true)});
 
@@ -5858,11 +5878,21 @@ const RIATLAS=(function(){
  B('home.atlas','Atlas 3D (accueil)',()=>{if(!visible())return'';
   return `<div class="card sf"><h3>${T('atl.h','Atlas 3D')}</h3><button class="atl-v" onclick="RIATLAS.ouvrir()"><img loading="lazy" decoding="async" src="${VUE}" width="720" height="240" alt=""><span class="atl-t"><b>${T('atl.t','Le corps, les maladies et les soins en 3D')}</b><small>${T('atl.s','Tourne, zoome, réponds aux questions')}</small></span><i aria-hidden="true">›</i></button></div>`});
  {const _lo=layoutOf;layoutOf=function(sc){const L=_lo.apply(this,arguments);if(sc!=='home'||!Array.isArray(L)||L.some(b=>b.id==='home.atlas'))return L;
-  const C=L.slice(),i=C.findIndex(b=>b.id==='home.mat');C.splice(i<0?C.length:i,0,{id:'home.atlas',inst:'home.atlas'});return C}}
+  const C=L.slice(),rang=id=>C.findIndex(b=>b.id===id),i=rang('home.de')<0?rang('home.mat'):rang('home.de');   /* juste avant les sujets D.E (choix de Daniel, 29/12/2026) */
+  C.splice(i<0?C.length:i,0,{id:'home.atlas',inst:'home.atlas'});return C}}
  {const b=BLK['matiere.actions'],_h=b.html;b.html=function(){const h=_h.apply(this,arguments),r=ctx&&RUBRIQUES[ctx.id];
   return r&&visible()?h+`<button class="btn light atl-m" onclick="RIATLAS.ouvrir('${r}')">🦴 ${T('atl.m','Voir en 3D')}</button>`:h}}
  return{ouvrir,fermer,retour,visible,actif,ouvert:()=>ouvert}})();
 window.RIATLAS=RIATLAS;
+
+/* Site test seulement : « Voir comme » un élève sans Pass, pour vérifier cadenas et paiement sans perdre son Pass */
+(function(){if(typeof RIC==='undefined'||!RIC.SITE_TEST)return;
+ B('home.test','Site test : voir comme',()=>{const p=!!(RIC.session&&RIC.statut&&new Date(RIC.statut.premium_fin||0)>new Date()),s=RIC.sansPass();
+  return `<div class="card atl-test"><b>🧪 Site test</b><small>${!p?'Tu n’as pas de Pass sur ce téléphone : tu vois l’appli comme un élève sans Pass.':s?'Tu vois l’appli comme un élève <b>sans Pass</b>.':'Tu vois l’appli <b>avec ton Pass</b> : tout est ouvert.'}</small>${p?`<button class="btn light" onclick="RIC.voirSansPass(${!s})">${s?'Revenir avec mon Pass':'Voir comme un élève sans Pass'}</button>`:''}</div>`});
+ const _lo=layoutOf;layoutOf=function(sc){const L=_lo.apply(this,arguments);return sc==='home'&&Array.isArray(L)&&!L.some(b=>b.id==='home.test')?[{id:'home.test',inst:'home.test'},...L]:L};
+ RIC.voirSansPass=v=>{RIC.LS.set('ri_test_sans_pass',v?1:0);render();scrollTo(0,0)};
+ const _prem=RIC.isPremium;RIC.isPremium=function(){return!RIC.sansPass()&&_prem.apply(this,arguments)};
+ const _code=RIC.activerCode;RIC.activerCode=async function(){const err=await _code.apply(this,arguments);if(!err)RIC.voirSansPass(false);return err}})();
 
 /* ======================= GRANDS TITRES DE L'ACCUEIL (23/12/2026) =======================
    Bandeau attaché à sa rubrique : bloc d'icône clair + fond foncé, une couleur par rubrique (couleurs dans app-css.css, « .rbt »).
