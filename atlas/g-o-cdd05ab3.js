@@ -1547,7 +1547,7 @@ function page(k){$('#homeW').hidden=true;$('#pageW').hidden=false;$('#pgT').inne
  $('#pg').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const n=NOMS[b.dataset.k];go(n[2],n[3])});VOX.boites($('#pg'));scrollTo(0,0)}
  
 const RUB=['o','g','n','a','r','c','e','h','s','k'],rubDe=id=>RUB[MOD[id].sys||0];
-function go(id,part){if(PASS.refuse(rubDe(id),id,MOD[id].n))return;hist({id});open3d(id,{part})}
+function go(id,part){if(PASS.refuse(rubDe(id),id,MOD[id].n))return;if(ATLAS_ATTEND(id,MOD[id].n,()=>go(id,part)))return;hist({id});open3d(id,{part})}
 ROOT.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{hist({pg:b.dataset.pg});page(b.dataset.pg)});
 ROOT.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{if(st&&st.q&&!$('#view').hidden){tab('parts');return}let ok=false;try{ok=!!history.state;if(ok)history.back()}catch(e){}if(!ok)home()});
 A.rouvre=()=>{if(st)open3d(st.id)};

@@ -588,14 +588,19 @@ button.etq{pointer-events:auto;min-height:30px}button.etq::after{content:"";posi
 .cherche #ail,.cherche .rbt,.cherche .seg img{display:none}.cherche .rc{padding:0;border:0;box-shadow:none;background:none;margin-bottom:8px}.cherche .rc .g{grid-template-columns:repeat(2,1fr)}
 @media(min-width:600px){.gana .g{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:374px){.seg button{font-size:12.5px;padding:6px 6px 9px;letter-spacing:-.3px;}.gpat .g button{font-size:14px}}@media(max-width:339px){.gana .g,.gpeau .g{grid-template-columns:repeat(2,1fr)}.seg button{font-size:13px;letter-spacing:-.3px}}
-/* ===== partie en cours d'arrivée ===== */
-#arrive{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;animation:arrivee .01s .25s both}@keyframes arrivee{from{opacity:0}to{opacity:1}}#arrive[hidden]{display:none}
-#arrive .ari{font-size:52px;line-height:1}#arrive b{font-size:23px;font-weight:900;line-height:1.2;color:var(--h1-tx)}#arrive p{margin:0;font-size:16px;max-width:320px;line-height:1.4;color:var(--ink)}
-.arj{width:100%;max-width:320px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}.arj i{display:block;height:100%;width:0;background:#007A48;border-radius:99px;transition:width .2s}
-#arrive button{width:100%;max-width:320px;min-height:50px;border-radius:16px;font-weight:800;font-size:16px;background:var(--tint);color:var(--h1-tx)}#arrive .arr{background:#007A48;color:#fff}
+/* ===== barre de téléchargement : jamais sur tout l'écran ===== */
+#dl{position:fixed;left:12px;right:12px;max-width:576px;margin:auto;z-index:40;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 22px rgba(0,0,0,.22);padding:10px 14px}#dl[hidden],#dl [hidden]{display:none}
+#dl .dlt{display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:1.3}#dl b{font-weight:800}#dl span{color:var(--h1-tx);font-weight:800;white-space:nowrap}
+#dl p{margin:5px 0 0;font-size:14px;line-height:1.35}#dl p:empty{display:none}
+.dlj{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:7px}.dlj i{display:block;height:100%;width:0;background:#007A48;border-radius:99px;transition:width .3s}
+#dl button{width:100%;min-height:44px;margin-top:9px;border-radius:13px;background:#007A48;color:#fff;font-weight:800;font-size:15px}
+#dl.court p{display:none}#dl.trait{left:0;right:0;max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none;pointer-events:none}#dl.trait .dlt,#dl.trait p,#dl.trait button{display:none}#dl.trait .dlj{height:5px;margin:0;border-radius:0}
+body.dl-on{padding-bottom:104px}
 /* titre et liste des parties */
-#shell .top h1 .lparties{display:block;font-size:14px;font-weight:500;line-height:1.4;text-transform:none;letter-spacing:0;margin:5px 48px 5px 0}
-#shell .top h1{font-size:clamp(23px,7.2vw,30px)}
+#shell .top h1 .lparties{display:block;font-size:14px;font-weight:500;line-height:1.4;text-transform:none;letter-spacing:0;margin:5px 0}
+#shell .top h1{font-size:clamp(21px,6.7vw,30px);flex:1 0 100%}
+/* « Retour » au-dessus du titre : le titre et la liste prennent toute la largeur */
+#shell .top{flex-wrap:wrap;gap:10px;padding-right:18px}
 /* ===== outils et signalement, posés au-dessus de la question ===== */
 #qout{position:fixed;left:12px;right:12px;z-index:30;display:flex;justify-content:space-between;align-items:center;pointer-events:none}#qout[hidden]{display:none}
 #qout button{pointer-events:auto;min-height:44px;padding:0 15px;border-radius:99px;font-weight:800;font-size:15px;box-shadow:0 3px 10px rgba(0,40,24,.22);background:#fff;color:#8A1C1C;border:2px solid #D9A3A3}
@@ -629,7 +634,7 @@ button.etq{pointer-events:auto;min-height:30px}button.etq::after{content:"";posi
 <div id="fic" hidden><header class="top"><button class="back" data-home aria-label="Retour">← Retour</button><h1 id="fT"></h1></header><div id="fond"></div><div class="car" id="car"></div><div class="bas" id="fbas"><div class="outils" id="foutils"><button class="pos" id="fPos" type="button"></button><button class="cach" id="fTxt" type="button"></button></div><div id="fcarte" class="carte"></div><div id="fvolet" class="volet" hidden><div class="vt"><b id="fvT"></b><button id="fvX" aria-label="Fermer le volet">✕</button></div><div id="fsc"></div></div><nav class="nb"><button data-v="signes" aria-pressed="false"><i>👁️</i>Signes</button><button data-v="cours" aria-pressed="false"><i>📖</i>Cours</button><button data-v="trois" aria-pressed="false"><i>🧴</i>En 3D</button><button data-v="quiz" aria-pressed="false"><i>🎯</i>Quiz</button></nav></div></div><div id="zm" hidden><div id="zs"></div><div class="bar"><button id="zx">Agrandir</button><button id="zf">Fermer</button></div></div>
 <div id="view" hidden><header class="top"><button class="back" data-home aria-label="Retour aux lésions">← Retour</button><h1 id="vT"></h1><span class="cpt" id="cpt"></span></header>
 <div id="body"><div id="left"><div id="stage"><div id="pins"></div><div id="tag" aria-live="polite"></div><div class="side"><button id="bRe" aria-label="Remettre l’image en place">↩️</button><button id="bVue" aria-label="Changer de vue">🧭</button><button type="button" class="gdoigt" data-g="doigt"></button><button type="button" class="gzoom" data-g="plus" aria-label="Agrandir">➕</button><button type="button" class="gzoom" data-g="moins" aria-label="Réduire">➖</button></div><div id="err" hidden>La 3D ne marche pas sur ce téléphone. Les fiches restent lisibles.</div></div></div><div id="bas"><div class="outils" id="outils"><button class="cach" id="bTxt" type="button" hidden></button></div><div id="carte" hidden aria-live="polite"></div><div id="volet" hidden><div class="vt"><b id="vlT"></b><button id="vlX" aria-label="Fermer le volet">✕</button></div><div id="vues"><div class="row" id="views"></div><div class="row" id="spec"></div></div><div id="pane"></div></div><div class="rang"><div class="pied" id="pied" hidden></div><nav class="nb"><button data-v="vues" aria-pressed="false"><i>🧭</i>Vues</button><button data-v="parts" aria-pressed="false"><i>📍</i>Parties</button><button data-v="cours" aria-pressed="false"><i>📖</i>Cours</button><button data-v="quiz" aria-pressed="false"><i>🎯</i>Quiz</button></nav></div></div></div></div></div>
-<div id="arrive" role="status" hidden><div class="ari" aria-hidden="true">🦴</div><b></b><p></p><div class="arj"><i></i></div><button type="button" class="arr" hidden>Réessayer</button><button type="button" class="arx">Retour</button></div><div id="qout" hidden><button type="button" class="qo">🧰 Outils</button><button type="button" class="qs">⚑ Signaler</button></div><div id="voix" role="dialog" aria-modal="true" aria-label="Choisis ta voix" hidden><div class="vf"><h2>🗣️ Choisis ta voix</h2><p>Les voix françaises de ton téléphone.</p><div class="vl"></div><button type="button" class="vok">Garder cette voix</button></div></div>
+<div id="dl" role="status" hidden><div class="dlt"><b></b><span></span></div><div class="dlj"><i></i></div><p></p><button type="button" hidden>Réessayer</button></div><div id="qout" hidden><button type="button" class="qo">🧰 Outils</button><button type="button" class="qs">⚑ Signaler</button></div><div id="voix" role="dialog" aria-modal="true" aria-label="Choisis ta voix" hidden><div class="vf"><h2>🗣️ Choisis ta voix</h2><p>Les voix françaises de ton téléphone.</p><div class="vl"></div><button type="button" class="vok">Garder cette voix</button></div></div>
 <div id="I" hidden><div id="homeW"><main id="home"><p class="intro" data-rub="m" hidden>Un malade se plaint. Interroge-le, examine-le, puis trouve sa maladie. Les questions vont de facile à difficile.</p><p class="intro" data-rub="i">Un patient arrive. Fais le soin étape par étape, sans danger pour personne.</p><div class="mode" role="group" aria-label="Façon de travailler"><button data-mode="aide" type="button">🎓 Je m’entraîne<small>avec aide et explications</small></button><button data-mode="examen" type="button">📝 L’examen<small>sans aide, noté à la fin</small></button></div><button class="voixp" data-voix type="button" role="switch"><i>🗣️</i><span>Voix des patients<small></small></span><b></b></button><div id="cards"></div>
 <p class="foot" data-rub="m" hidden>D’après le cours de médecine IDE 2 (INFAS, 2020). Patients inventés. Radios et bruits fabriqués par ordinateur, pour s’entraîner : ils ne remplacent ni le stage, ni l’avis du médecin. Corps en 3D : <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, modèle simplifié et habillé.</p>
 <p class="foot" data-rub="i">D’après le cours de soins infirmiers L1. Les gestes marqués ⚠️ viennent d’une fiche de référence : confirme-les en séance de TP. Cette simulation ne remplace pas la pratique. Corps en 3D : <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, modèle simplifié et habillé.</p></main></div>
@@ -873,7 +878,7 @@ const QOUTILS=(()=>{
  const lettres=e=>(e.innerText||'').replace(/\s+/g,' ').trim();
  function question(){for(const a of document.querySelectorAll('.ask')){if(!a.offsetParent)continue;const C=a.closest(CARTES)||a.parentElement;if(C.querySelector('.qh')&&!C.querySelector('.res'))return{a,C}}return null}
  const choix=t=>[CALCUL.test(t)&&/\d/.test(t)&&'calc',BRULURE.test(t)&&'lund'].filter(Boolean);
- function pose(){if(!B)return;const q=question(),dehors=document.querySelector('#pass:not([hidden]),#arrive:not([hidden]),#voix:not([hidden])');B.hidden=!q||!!dehors;
+ function pose(){if(!B)return;const q=question(),dehors=document.querySelector('#pass:not([hidden]),#voix:not([hidden])');B.hidden=!q||!!dehors;
   if(B.hidden){if(outils.length||tete){outils=[];tete='';PASS.dis({type:'atlas:outils',L:[]})}return}
   const enonce=q.C.querySelector('.enonce'),t=lettres(q.a)+(enonce?' '+lettres(enonce):'');
   if(t!==tete){tete=t;outils=choix(t);B.querySelector('.qo').hidden=!outils.length;PASS.dis({type:'atlas:outils',L:outils})}
@@ -922,7 +927,7 @@ function compte(){const q=Q.value.trim(),n={};if(q)for(const t in NOM)if(PRET(pa
  S.querySelectorAll('[data-ong]').forEach(b=>{const t=b.dataset.ong;b.setAttribute('aria-pressed',t===ong);b.innerHTML=`<img src="${IMG[t]}" alt="">`+NOM[t]+(q?`<small>${n[t]} trouvé${n[t]>1?'s':''}</small>`:SOUS[t]?`<small>${SOUS[t]}</small>`:'');if(SOUS[t])b.innerHTML=b.innerHTML.replace(NOM[t],'<span>'+NOM[t])+'</span>'});
  S.querySelectorAll('[data-ong]').forEach(b=>{b.hidden=!!q&&!n[b.dataset.ong]});S.classList.toggle('cherche',!!q);
  AIL.innerHTML='';if(q&&!n[ong])for(const t in NOM)if(n[t]){const b=document.createElement('button');b.className='ail';b.textContent=`${NOM[t]} : ${n[t]} trouvé${n[t]>1?'s':''}`;b.onclick=()=>{ouvre(t);descend()};AIL.append(b)}}
-function ouvre(t){ong=t;try{localStorage.setItem('atlas:onglet',t)}catch(e){}if(!PRET(part(t))){for(const k in EL)EL[k].hidden=true;compte();attends([part(t)],NOM[t],()=>{ouvre(t);descend()});return}const m=lance(part(t));regle(t);affiche(part(t));m.home();compte();voir()}
+function ouvre(t){ong=t;try{localStorage.setItem('atlas:onglet',t)}catch(e){}if(!PRET(part(t))){for(const k in EL)EL[k].hidden=true;compte();attends([part(t)],NOM[t],()=>{ouvre(t);descend()});return}cacheAttente();const m=lance(part(t));regle(t);affiche(part(t));m.home();compte();voir()}
 /* un toucher sur une rubrique : l'écran descend tout de suite à ses fiches */
 const DOUX=matchMedia('(prefers-reduced-motion: reduce)');
 function descend(){const h=EL[part(ong)].querySelector('#homeW');scrollTo({top:h.getBoundingClientRect().top+scrollY-10,behavior:DOUX.matches?'auto':'smooth'})}
@@ -956,22 +961,58 @@ const so=S.querySelector('#sortir');so.hidden=parent===window;so.onclick=()=>par
 /* ---------- parties livrées séparément : l'accueil s'ouvre tout de suite, le reste arrive derrière (photo 5, 29/12/2026) ----------
    L'appli envoie chaque partie : {type:'atlas:partie',k,url}. Une partie demandée par l'élève passe devant les autres ({type:'atlas:veut',L}).
    Dans un fichier complet (tests), tout est déjà là : PRET répond toujours oui. */
-const ARR=document.querySelector('#arrive'),PRET=k=>typeof MOD[k]()==='function',BIN=n=>n in(window.ATLAS_BINS||{});
-let attente=null;   /* {L:parties attendues, nom, f:suite} */
-const absent=k=>k in MOD?!PRET(k):!BIN(k);
-function jaugeArrivee(p){ARR.querySelector('.arj i').style.width=Math.round(p*100)+'%'}
-function attends(L,nom,f){attente={L:L.filter(absent),nom,f,n:L.length};if(!attente.L.length){attente=null;f();return}
- ARR.querySelector('b').textContent=nom;ARR.querySelector('p').textContent='Un instant, ça arrive…';ARR.querySelector('.arr').hidden=true;ARR.querySelector('.arj').hidden=false;jaugeArrivee(0);ARR.hidden=false;PASS.dis({type:'atlas:veut',L:attente.L})}
-function cacheAttente(){if(!attente)return false;attente=null;ARR.hidden=true;PASS.dis({type:'atlas:veut',L:[]});return true}
-function recue(k){if(attente){attente.L=attente.L.filter(absent);if(!attente.L.length){const f=attente.f;attente=null;ARR.hidden=true;f();return}}
+const PRET=k=>typeof MOD[k]()==='function',BIN=n=>n in(window.ATLAS_BINS||{});
+/* ---------- barre de téléchargement, en bas (photos 1 à 5 approuvées par Daniel, 29/12/2026) ----------
+   Partagée par la première page (dans l'appli) et par l'atlas. Elle ne bloque jamais : pleine sur l'accueil, courte au-dessus du menu
+   d'une image 3D, un simple trait pendant une question ou un soin.
+   total : avancée de tout l'atlas, dite par l'appli {etat:'cours'|'coupe'|'pret'|'', part} ; attendu : ce que l'élève a touché {nom, part, panne}. */
+const BARRE=(()=>{
+ const E=document.querySelector('#dl'),VU=4000,q=s=>E.querySelector(s),visible=e=>!!e&&e.getClientRects().length>0;
+ let total={etat:'',part:0},attendu=null,finVue=0,relance=null;
+ /* le nom d'une rubrique peut contenir une petite ligne d'explication : on garde le titre seul */
+ const nomCourt=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('small,i,.sous').forEach(e=>e.remove());return(d.querySelector('b,strong')||d).textContent.trim()||'Cette partie'};
+ const image=()=>[...document.querySelectorAll('#view')].find(visible);
+ /* place : 'plein' sur l'accueil, 'court' sous une image 3D, 'trait' ailleurs (question, soin, cours) */
+ function place(){const s=document.querySelector('#shell');if(visible(s))return['plein',12];
+  const v=image(),bas=v&&v.querySelector('#bas'),occupe=v&&[...v.querySelectorAll('.ask,#volet,#carte')].some(visible);
+  return bas&&!occupe?['court',Math.round(innerHeight-bas.getBoundingClientRect().top)+8]:['trait',0]}
+ function texte(ou){
+  if(attendu)return attendu.panne?['📶 '+attendu.nom,attendu.panne]:['⏳ '+attendu.nom+' : bientôt prêt','Ça s’ouvrira tout seul. Regarde autre chose en attendant.'];
+  if(total.etat==='cours')return ou==='plein'?['⬇️ L’atlas arrive…','Tu peux déjà regarder et toucher.']:['⬇️ Le reste arrive…',''];
+  if(total.etat==='coupe')return['📶 Connexion coupée','Rien n’est perdu, ça reprendra tout seul.'];
+  return['✅ Atlas prêt : marche sans internet','']}
+ function montre(){
+  const arret=attendu?!!attendu.panne:total.etat==='coupe';let[ou,bas]=place();
+  if(!attendu&&(!total.etat||total.etat==='pret'&&Date.now()>finVue||ou==='trait'&&total.etat!=='cours')){E.hidden=true;document.body.classList.remove('dl-on');return}
+  if(attendu&&ou==='trait')ou='plein',bas=12;
+  const[t,p]=texte(ou),part=total.etat==='cours'?total.part:attendu?attendu.part:0,n=Math.min(99,Math.floor(part*100)),jauge=!arret&&(attendu||total.etat==='cours');
+  const pose=(s,x)=>{const e=q(s);if(e.textContent!==x)e.textContent=x};
+  pose('b',t);pose('p',p);pose('span',jauge?n+' %':'');q('.dlj').hidden=!jauge;q('i').style.width=n+'%';q('button').hidden=!arret;
+  E.className=ou;E.style.bottom=bas+'px';E.hidden=false;document.body.classList.toggle('dl-on',ou==='plein')}
+ q('button').onclick=()=>{if(relance)relance(!!attendu)};
+ let prevu=0;const plusTard=()=>{if(!prevu)prevu=requestAnimationFrame(()=>{prevu=0;if(!E.hidden||attendu||total.etat==='cours')montre()})};
+ new MutationObserver(L=>{if(L.some(m=>!E.contains(m.target)&&m.target!==document.body))plusTard()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
+ addEventListener('resize',plusTard);
+ return{total(m){if(m.etat==='pret'&&total.etat!=='pret'){finVue=Date.now()+VU;setTimeout(montre,VU+50)}total={etat:m.etat||'',part:+m.part||0};montre()},
+  attend(a){attendu=a&&Object.assign({},a,{nom:nomCourt(a.nom)});montre()},relance(f){relance=f}}})();
+
+let attente=null;   /* {L:parties attendues, nom, f:suite, lieu:écran où l'élève a touché} */
+const absent=k=>k in MOD?!PRET(k):!BIN(k),lieu=()=>JSON.stringify(history.state)+S.hidden;
+/* rien n'est caché : la barre prévient, puis f ouvre toute seule si l'élève est resté au même endroit */
+function attends(L,nom,f){const a=attente={L:L.filter(absent),nom,f,n:L.length,lieu:''};if(!a.L.length){attente=null;f();return}
+ BARRE.attend({nom,part:0});setTimeout(()=>{a.lieu=lieu()},400);   /* le menu des rubriques finit de se fermer */
+ PASS.dis({type:'atlas:veut',L:a.L})}
+function cacheAttente(){if(!attente)return false;attente=null;BARRE.attend(null);PASS.dis({type:'atlas:veut',L:[]});return true}
+function recue(k){if(attente){attente.L=attente.L.filter(absent);if(!attente.L.length){const a=attente;attente=null;BARRE.attend(null);if(!a.lieu||a.lieu===lieu())a.f();return}}
  if(!attente&&k===part(ong)&&!A[k]&&!S.hidden)ouvre(ong);if(Q.value.trim())compte()}
-const PANNES={hors:'Pas de connexion. Cette partie n’est pas encore sur ton téléphone.',refus:'Ton Pass n’a pas été reconnu. Vérifie qu’il n’est pas terminé.',ferme:'Cette partie arrive bientôt.'};
-function panneArrivee(k,code){if(!attente||!attente.L.includes(k))return;ARR.querySelector('p').textContent=PANNES[code]||'La connexion est lente ou coupée. Rien n’est perdu.';ARR.querySelector('.arj').hidden=true;ARR.querySelector('.arr').hidden=false}
-ARR.querySelector('.arr').onclick=()=>{const a=attente;if(a)attends(a.L,a.nom,a.f)};
-ARR.querySelector('.arx').onclick=()=>{const fiche=attente&&attente.nom&&history.state&&history.state.id;cacheAttente();if(fiche)history.back()};
+const PANNES={hors:'Pas de connexion. Ça s’ouvrira dès qu’elle revient.',refus:'Ton Pass n’a pas été reconnu. Vérifie qu’il n’est pas terminé.',ferme:'Cette partie arrive bientôt.'};
+function panneArrivee(k,code){if(attente&&attente.L.includes(k))BARRE.attend({nom:attente.nom,part:0,panne:PANNES[code]||'Connexion lente ou coupée. Rien n’est perdu.'})}
+BARRE.relance(attendu=>{const a=attente;if(attendu&&a)attends(a.L,a.nom,a.f);PASS.dis({type:'atlas:reprendre'})});
 addEventListener('message',e=>{const d=e.data;if(parent===window||e.source!==parent||e.origin!==self.origin||!d)return;
  if(d.type==='atlas:partie'){const s=document.createElement('script');s.src=d.url;s.onload=()=>{s.remove();PASS.dis({type:'atlas:lue',k:d.k});recue(d.k)};s.onerror=()=>{s.remove();panneArrivee(d.k,'')};document.head.append(s)}
- else if(d.type==='atlas:avance'&&attente&&attente.L.includes(d.k))jaugeArrivee((attente.n-attente.L.length+d.part)/attente.n);
+ else if(d.type==='atlas:avance'&&attente&&attente.L.includes(d.k))BARRE.attend({nom:attente.nom,part:(attente.n-attente.L.length+d.part)/attente.n});
+ else if(d.type==='atlas:total')BARRE.total(d);
+ else if(d.type==='atlas:ouvre'){const b=S.querySelector('[data-ong="'+String(d.k).replace(/\W/g,'')+'"]');if(b)b.click()}
  else if(d.type==='atlas:panne')panneArrivee(d.k,d.code)});
 /* modèles 3D d'une fiche : faux s'il faut attendre */
 window.ATLAS_ATTEND=(id,nom,f)=>{const L=((window.ATLAS_BESOIN||{})[id]||[]).filter(n=>!BIN(n));if(!L.length)return false;attends(L,nom,f);return true};
@@ -979,6 +1020,6 @@ window.ATLAS_ATTEND=(id,nom,f)=>{const L=((window.ATLAS_BESOIN||{})[id]||[]).fil
 addEventListener('error',e=>{const n=e.error&&e.error.attend;if(n&&A.o&&A.o.rouvre)attends([n],'L’image 3D',A.o.rouvre)});
 QOUTILS.branche();window.ATLAS=A;A.ong=()=>ong;
 /* première partie pas encore là : l'accueil s'affiche seul, et les fiches se posent dessous à leur arrivée */
-if(PRET(part(ong)))ouvre(ong);else{for(const k in EL)EL[k].hidden=true;compte();PASS.dis({type:'atlas:veut',L:[part(ong)]})}})();
+if(PRET(part(ong)))ouvre(ong);else{for(const k in EL)EL[k].hidden=true;compte();PASS.dis({type:'atlas:veut',L:[part(ong)],auto:1})}})();
 </script>
 </body></html>
