@@ -1,7 +1,7 @@
 {
- "v": "ab3e8214d2",
- "date": "2026-12-24",
- "sig": "66ccb601d0d6a775c878cfb25c002cfece8c448e",
+ "v": "3e352941fc",
+ "date": "2026-12-29",
+ "sig": "c7eb9d206cf40acf5584f8df1c27cc28f010d69f",
  "notes": [
   {
    "t": "Nouvelle mise à jour"
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "3e352941fc",
+   "date": "2026-12-29",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "ab3e8214d2",
    "date": "2026-12-24",
    "notes": [
@@ -204,15 +213,6 @@
    "notes": [
     {
      "t": "Nouveau look : accueil plus court, 17 couleurs au choix et messages de motivation"
-    }
-   ]
-  },
-  {
-   "v": "a41b7c9edd",
-   "date": "2026-12-22",
-   "notes": [
-    {
-     "t": "Mises à jour plus légères : moins de données utilisées"
     }
    ]
   }
