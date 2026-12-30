@@ -678,7 +678,7 @@ const REMET=(()=>{let b=null,z=null,f=null,garde=0;
   f=fait;if(z===zone&&!b.hidden)return;z=zone;b.hidden=false;place();clearInterval(garde);garde=setInterval(()=>{if(z&&z.isConnected&&vu(z))place();else cache()},300)}
  return{montre,cache}})();
 /* zoom d'une photo avec deux doigts : elle grossit à l'endroit touché, sans bouger le reste de l'écran */
-const LOUPES={mort:.05,max:5,retour:1.18,double:300,lisse:.55};   /* mort : petit écart ignoré ; retour : en dessous, la photo se remet en place toute seule */
+const LOUPES={mort:.04,max:5,retour:1.05,double:300,lisse:.7};   /* mort : petit écart ignoré ; retour : la photo reste comme on la laisse ; sous 1,05 fois sa taille, elle se remet exactement en place */
 function LOUPE(im){const b=im.parentNode;let s=1,x=0,y=0,g=null,vus=null,prevu=0,dernier=0,uni=null,xr=0,yr=0;   /* xr, yr : décalage vraiment affiché */
  const borne=(v,m)=>Math.max(-m,Math.min(m,v)),remise=()=>{s=1;x=y=0;pose(true)};
  function pose(doux){const w=im.offsetWidth*(s-1)/2,h=im.offsetHeight*(s-1)/2;x=borne(x,w);y=borne(y,h);im.style.transition=doux?'transform .2s':'';im.style.transform=s===1?'':`translate(${x}px,${y}px) scale(${s})`;xr=x;yr=y;if(s>1)REMET.montre(b,remise);else REMET.cache(b)}
@@ -799,18 +799,18 @@ const VOX=(()=>{let muet=false;const VIT=[1,1.25,1.5,2],ok=()=>typeof speechSynt
  const cacheChoix=()=>{const D=document.querySelector('#voix');if(!D||D.hidden)return false;coupe();D.hidden=true;return true};
  return{choisir,cacheChoix,stop,suite,carte,dire,dis,tais,peut,get dit(){return!!P},regle(M){nerfX=!!(M&&M.nerfX)},pose,volets,boites,texte,get parle(){return!!cur},get attend(){return auto&&ok()}}})();
 /* ---------- gestes sur une image 3D : une seule source pour l'anatomie, la peau, les soins et les maladies ----------
-   Un doigt : tourne (ou déplace, au choix de l'élève). Deux doigts : déplacent, ou zooment à l'endroit touché ; ils ne penchent plus l'image (choix de Daniel, 29/12/2026).
+   Un doigt : tourne (ou déplace, au choix de l'élève). Deux doigts : déplacent, zooment à l'endroit touché et penchent, tout ensemble ; l'image reste où on la laisse (choix de Daniel, 30/12/2026).
    Toucher deux fois : agrandit à cet endroit, ou remet l'image en place. */
-const GESTE={seuil:7,ligne:2,travers:28,ecart:.06,glisse:6,glisseZoom:16,reste:16,lisse:.6,arret:60,court:450,double:320,proche:34};
-/* seuil : px avant de bouger ; ligne : au-delà, le geste est droit (haut-bas ou gauche-droite) ; travers : px pour en sortir ; ecart : le doigt qui tremble ne zoome pas ; glisse : px avant que deux doigts déplacent, glisseZoom pendant un zoom (l'image reste stable) ;
+const GESTE={seuil:7,ligne:2,travers:28,ecart:.04,vrille:.3,vrilleZoom:.42,glisse:4,reste:16,lisse:.7,arret:60,court:450,double:320,proche:34};
+/* seuil : px avant de bouger ; ligne : au-delà, le geste est droit (haut-bas ou gauche-droite) ; travers : px pour en sortir ; ecart : le doigt qui tremble ne zoome pas ; vrille : angle à partir duquel deux doigts penchent l'image ; glisse : px avant que deux doigts déplacent ;
    reste : px avant que le dernier doigt encore posé déplace l'image ; lisse : part du chemin faite à chaque image ;
    arret : ms doigt posé avant de le lever, l'image s'arrête net ; court, double, proche : toucher et double toucher (ms, px) */
 let DOIGT='tourner';
-/* s : surface touchée. a : tourne(dx,dy) deplace(dx,dy) zoome(k,x,y) finZoom() lance(vx,vy) touche(e) double(x,y), et au besoin debut() saisit(e) suit(e) lache() */
+/* s : surface touchée. a : tourne(dx,dy) deplace(dx,dy) zoome(k,x,y) penche(rad) finDeux() lance(vx,vy) touche(e) double(x,y), et au besoin debut() saisit(e) suit(e) lache() */
 function ecouteGestes(s,a){
  const P=new Map();let g=null,attend=false,avant=null;
- const lit=()=>{const L=[...P.values()],n=L.length,[p,q]=L;return n>1?{n,x:(p[0]+q[0])/2,y:(p[1]+q[1])/2,d:Math.max(1,Math.hypot(p[0]-q[0],p[1]-q[1]))}:{n,x:p[0],y:p[1],d:1}};
- const depart=suite=>{g=Object.assign(lit(),{sx:0,sy:0,axe:'',travers:0,d0:0,zoom:false,glisse:false,px:0,py:0,vx:0,vy:0,t:performance.now()},suite)};
+ const lit=()=>{const L=[...P.values()],n=L.length,[p,q]=L;return n>1?{n,x:(p[0]+q[0])/2,y:(p[1]+q[1])/2,d:Math.max(1,Math.hypot(p[0]-q[0],p[1]-q[1])),r:Math.atan2(q[1]-p[1],q[0]-p[0])}:{n,x:p[0],y:p[1],d:1,r:0}};
+ const depart=suite=>{g=Object.assign(lit(),{sx:0,sy:0,axe:'',travers:0,d0:0,zoom:false,glisse:false,vrille:false,angle:0,px:0,py:0,vx:0,vy:0,t:performance.now()},suite)};
  /* geste droit : un petit écart de côté ne fait pas pencher l'image */
  function droit(dx,dy){
   if(!g.axe){g.sx+=dx;g.sy+=dy;if(Math.hypot(g.sx,g.sy)<(g.apres?GESTE.reste:GESTE.seuil))return null;const h=Math.abs(g.sx),v=Math.abs(g.sy);g.axe=h>GESTE.ligne*v?'h':v>GESTE.ligne*h?'v':'libre';return null}
@@ -823,11 +823,13 @@ function ecouteGestes(s,a){
  }
  /* lit : place des doigts ; on n'en fait qu'une partie à chaque image, pour ne pas suivre leurs tremblements */
  function deux(){
-  const v=lit(),k=GESTE.lisse,e={n:v.n,x:g.x+(v.x-g.x)*k,y:g.y+(v.y-g.y)*k,d:g.d+(v.d-g.d)*k};g.d0=g.d0||g.d;
+  const v=lit(),k=GESTE.lisse,tour=Math.atan2(Math.sin(v.r-g.r),Math.cos(v.r-g.r))*k,e={n:v.n,r:g.r+tour,x:g.x+(v.x-g.x)*k,y:g.y+(v.y-g.y)*k,d:g.d+(v.d-g.d)*k};g.d0=g.d0||g.d;
   if(!g.zoom&&Math.abs(e.d/g.d0-1)>GESTE.ecart){g.zoom=true;g.d=e.d}
-  if(!g.glisse){g.px+=e.x-g.x;g.py+=e.y-g.y;g.glisse=Math.hypot(g.px,g.py)>(g.zoom?GESTE.glisseZoom:GESTE.glisse)}else a.deplace(e.x-g.x,e.y-g.y);
-  if(g.zoom)a.zoome(g.d/e.d,e.x,e.y);Object.assign(g,e);
-  if(Math.abs(v.d-e.d)+Math.abs(v.x-e.x)+Math.abs(v.y-e.y)>.6&&!attend){attend=true;requestAnimationFrame(plusieurs)}
+  if(!g.glisse){g.px+=e.x-g.x;g.py+=e.y-g.y;g.glisse=Math.hypot(g.px,g.py)>GESTE.glisse}else a.deplace(e.x-g.x,e.y-g.y);
+  if(g.zoom)a.zoome(g.d/e.d,e.x,e.y);
+  if(a.penche){g.angle+=tour;if(g.vrille)a.penche(tour);else if(Math.abs(g.angle)>(g.zoom?GESTE.vrilleZoom:GESTE.vrille))g.vrille=true}
+ Object.assign(g,e);
+  if(Math.abs(v.d-e.d)+Math.abs(v.x-e.x)+Math.abs(v.y-e.y)+Math.abs(tour)*60>.6&&!attend){attend=true;requestAnimationFrame(plusieurs)}
  }
  /* les doigts bougent l'un après l'autre : on attend l'image suivante pour les lire ensemble */
  const plusieurs=()=>{if(!attend)return;attend=false;if(P.size>1&&g)deux()};
@@ -840,8 +842,8 @@ function ecouteGestes(s,a){
   if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size>1){if(!attend){attend=true;requestAnimationFrame(plusieurs)}return}if(g.saisi)a.suit(e);else un();
  });
  function leve(e){
-  if(!P.has(e.pointerId))return;plusieurs();P.delete(e.pointerId);const f=g;if(P.size){depart({pose:0,apres:true,zoome:f.zoom||f.zoome});return}   /* le doigt qui reste ne fait pas tourner l'image */
-  g=null;if(a.fin)a.fin();if((f.zoom||f.zoome)&&a.finZoom)a.finZoom();if(f.saisi){a.lache();return}
+  if(!P.has(e.pointerId))return;plusieurs();P.delete(e.pointerId);const f=g;if(P.size){depart({pose:0,apres:true,aDeux:true});return}   /* le doigt qui reste ne fait pas tourner l'image */
+  g=null;if(a.fin)a.fin();if((f.n===2||f.aDeux)&&a.finDeux)a.finDeux();if(f.saisi){a.lache();return}
   if(f.pose&&!f.axe&&e.type==='pointerup'){if(performance.now()-f.pose<GESTE.court&&!e.target.closest('.pin'))touche(e);return}
   if(!f.apres&&DOIGT==='tourner'&&a.lance&&performance.now()-f.t<GESTE.arret)a.lance(f.vx,f.vy);
  }
@@ -859,7 +861,7 @@ function brancheBoutons(cote,s,zoome){
 let finMessage=0;
 function messageGeste(s,t){clearTimeout(finMessage);document.querySelectorAll('.gmsg').forEach(m=>m.remove());const m=document.createElement('div');m.className='gmsg';m.setAttribute('role','status');m.textContent=t;s.append(m);finMessage=setTimeout(()=>m.remove(),1800)}
 /* ----- aide : montrée une seule fois, à la première image 3D ; de nouveau par le menu ⋮ ----- */
-const LECON=[['👆','Un doigt','tourne l’image'],['✌️','Deux doigts','la montent, la descendent, la déplacent'],['🤏','Écarte','pour agrandir, referme pour revenir'],['👆👆','Touche deux fois','pour agrandir, puis pour revenir']],DUREE_AIDE=9000;
+const LECON=[['👆','Un doigt','tourne l’image'],['✌️','Deux doigts','la montent, la descendent, la déplacent'],['🤏','Écarte ou pince','pour zoomer'],['👆👆','Touche deux fois','pour agrandir, puis pour revenir']],DUREE_AIDE=9000;
 let finAide=0;
 const aideVue=v=>{try{if(v===undefined)return localStorage.getItem('atlas:gestes')==='1';localStorage.setItem('atlas:gestes',v)}catch(e){return true/* navigation privée : on n'insiste pas à chaque image */}};
 function cacheAideGestes(){clearTimeout(finAide);document.querySelectorAll('.gaide').forEach(d=>d.remove())}

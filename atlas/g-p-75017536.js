@@ -103,12 +103,14 @@ let milieu=new V3();
 const parPixel=d=>2*d*Math.tan(cam.fov*Math.PI/360)/$('#stage').clientHeight;
 function gardeVisible(){const ecart=orb.C.clone().sub(milieu),max=orb.D*Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect)*1.1;if(ecart.length()>max)orb.C.copy(milieu).add(ecart.setLength(max));need=true}
  
-const PLACE={c:null,d:0,zoom:false,cu:null,du:0},RETOUR=1.18;    
+const PLACE={c:null,d:0,r:0,zoom:false,cu:null,du:0};
+ 
+const AIMANT={taille:.05,ecart:.008,angle:.12},penchee=()=>Math.abs(Math.sin((orb.R-PLACE.r)/2)*2);
 const bougee=()=>!!PLACE.cu&&orb.D===PLACE.du&&orb.C.equals(PLACE.cu);
-function notePlace(){if(!bougee()){PLACE.c=orb.C.clone();PLACE.d=orb.D;PLACE.zoom=ZOOM()}}
+function notePlace(){if(!bougee()){PLACE.c=orb.C.clone();PLACE.d=orb.D;PLACE.r=orb.R;PLACE.zoom=ZOOM()}}
 function noteGeste(){PLACE.cu=orb.C.clone();PLACE.du=orb.D}
 function remetImage(){if(!bougee())return;orb.C.copy(PLACE.c);orb.D=PLACE.d;PLACE.cu=null;droit();if(!PLACE.zoom)st.zoomed=st.z=false;need=true}
-function majRemet(){const s=$('#stage');if(bougee()&&(Math.abs(orb.D/PLACE.d-1)>.02||orb.C.distanceTo(PLACE.c)>.03*PLACE.d))REMET.montre(s,remetImage);else REMET.cache(s)}
+function majRemet(){const s=$('#stage');if(bougee()&&(Math.abs(orb.D/PLACE.d-1)>.02||orb.C.distanceTo(PLACE.c)>AIMANT.ecart*PLACE.d||penchee()>.05))REMET.montre(s,remetImage);else REMET.cache(s)}
 function deplaceImage(dx,dy){notePlace();const u=parPixel(orb.D);orb.C.addScaledVector(axeEcran(0),-dx*u).addScaledVector(axeEcran(1),dy*u);const D=orb.D;zoom(1);orb.D=D;gardeVisible();noteGeste()}
  
 function zoomeImage(k,x,y){notePlace();const r=$('#stage').getBoundingClientRect(),ox=x-r.left-r.width/2+INS.d,oy=y-r.top-(r.height-INS.b+INS.t)/2,C=orb.C.clone(),u=parPixel(orb.D);zoom(k);const e=u-parPixel(orb.D);orb.C.copy(C).addScaledVector(axeEcran(0),ox*e).addScaledVector(axeEcran(1),-oy*e);
@@ -125,7 +127,8 @@ function prendRepere(){if(!REG.repere||Math.abs(orb.p-Math.PI/2)<VUE_RASANTE)ret
 const ELAN=2.6;    
 function bindStage(){const s=$('#stage');premiereAide();
  ecouteGestes(s,{pret:()=>!!st,debut(n){drag=n;orb.vt=orb.vp=0;if(n===1)prendRepere();milieu=typeof bbNow==='function'?bbNow().getCenter(new V3()):new V3()},fin(){drag=0},
-  tourne:tourneImage,deplace:deplaceImage,zoome:zoomeImage,finZoom(){if(bougee()&&PLACE.d/orb.D<RETOUR)remetImage()},
+  tourne:tourneImage,deplace:deplaceImage,zoome:zoomeImage,penche(r){notePlace();orb.R+=r;need=true;noteGeste()},
+  finDeux(){if(bougee()&&Math.abs(orb.D/PLACE.d-1)<AIMANT.taille&&orb.C.distanceTo(PLACE.c)<AIMANT.ecart*PLACE.d&&penchee()<AIMANT.angle)remetImage()},
   lance(vx,vy){if(LENT.matches)return;orb.vt=-vx*REG.vitesse[0]*ELAN;orb.vp=-vy*REG.vitesse[1]*ELAN},touche(e){if(REG.toucher)REG.toucher(e)},double(x,y){if(bougee())remetImage();else if(ZOOM())$('#bRe').click();else zoomeImage(.55,x,y)}});
  brancheBoutons($('.side'),s,(k,x,y)=>{milieu=orb.C.clone();zoomeImage(k,x,y)})}
  

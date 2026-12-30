@@ -2946,14 +2946,14 @@ const LIMITES_TOUR={piece:[.62,-.6,.4],libre:[Infinity,-1.5,1.5]},ZOOM_S=[.7,5],
 function tourneScene(dx,dy){const[l,bas,haut]=enPiece()?LIMITES_TOUR.piece:LIMITES_TOUR.libre;VUE.a=borneS(VUE.a-dx*.006,-l,l);VUE.b=borneS(VUE.b-dy*.005,bas,haut);VUE.libre=true;redessine()}
 const mmParPixel=()=>2*CAM.position.distanceTo(VUE.c.clone().add(VUE.m))*Math.tan(CAM.fov*Math.PI/360)/$('#sScene').clientHeight,axeS=i=>V().setFromMatrixColumn(CAM.matrix,i);
  
-function gardeScene(){const max=VUE.p.distanceTo(VUE.c)*Math.tan(VUE.f*Math.PI/360)*.95;if(VUE.m.length()>max)VUE.m.setLength(max);VUE.libre=true;redessine();if(Math.abs(VUE.z-1)>.02||VUE.m.length()>.03*VUE.p.distanceTo(VUE.c))REMET.montre($('#sScene'),remetScene);else REMET.cache($('#sScene'))}
+function gardeScene(){const max=VUE.p.distanceTo(VUE.c)*Math.tan(VUE.f*Math.PI/360)*.95;if(VUE.m.length()>max)VUE.m.setLength(max);VUE.libre=true;redessine();if(Math.abs(VUE.z-1)>.02||VUE.m.length()>.008*VUE.p.distanceTo(VUE.c))REMET.montre($('#sScene'),remetScene);else REMET.cache($('#sScene'))}
 function deplaceScene(dx,dy){const u=mmParPixel();VUE.m.addScaledVector(axeS(0),-dx*u).addScaledVector(axeS(1),dy*u);gardeScene()}
 function zoomeScene(k,x,y){const z0=VUE.z,u=mmParPixel(),r=$('#sScene').getBoundingClientRect();VUE.z=borneS(z0/k,...ZOOM_S);const e=u*(1-z0/VUE.z);VUE.m.addScaledVector(axeS(0),(x-r.left-r.width*(.5+(S.dx||0)))*e).addScaledVector(axeS(1),-(y-r.top-r.height/2)*e);gardeScene()}
 const remetScene=()=>{REMET.cache($('#sScene'));camera(VUE.p.clone(),VUE.c.clone(),VUE.f)};
  
-const RETOUR_S=1.18;function finZoomScene(){if(VUE.z<RETOUR_S){VUE.z=1;VUE.m.set(0,0,0);REMET.cache($('#sScene'));redessine()}}
+function finDeuxScene(){if(Math.abs(VUE.z-1)<.05&&VUE.m.length()<.008*VUE.p.distanceTo(VUE.c)){VUE.z=1;VUE.m.set(0,0,0);REMET.cache($('#sScene'));redessine()}}
  
-const GESTES_S={pret:()=>!!ETAT&&!!CAM,debut:finisSauf,tourne:tourneScene,deplace:deplaceScene,zoome:zoomeScene,finZoom:finZoomScene,touche,double(x,y){if(VUE.libre)remetScene();else zoomeScene(.5,x,y)},
+const GESTES_S={pret:()=>!!ETAT&&!!CAM,debut:finisSauf,tourne:tourneScene,deplace:deplaceScene,zoome:zoomeScene,finDeux:finDeuxScene,touche,double(x,y){if(VUE.libre)remetScene();else zoomeScene(.5,x,y)},
  saisit(e){if(!actif('frotte'))return false;const h=sous(e,[S.peau]);return!!(h&&frotte(h,true))},suit(e){if(!TR)return;const h=sous(e,[S.peau]);if(h)frotte(h)},lache(){leveFrotte()}};
 function touche(e){if(actif('plateau')){const h=sous(e,Object.values(S.objets));if(h){let o=h.object;while(o&&!o.id2)o=o.parent;if(o)prend(phase(),o.id2)}return}if(!actif('touche'))return;const h=sous(e,[S.peau]);if(!h)return;const r=phase().juge(origine(h),S,h);repond(r.ok,r.m)}
  
