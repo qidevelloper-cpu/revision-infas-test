@@ -1,10 +1,10 @@
 {
- "v": "783eddf42e",
+ "v": "9eaf4aec1d",
  "date": "2026-12-30",
- "sig": "6427fc5c166121c0d5c0a0cb666706744e65a2af",
+ "sig": "27deb70bb4d6be4cdb56b596258f02a90e9ca897",
  "notes": [
   {
-   "t": "🫀 Nouveau : l'Atlas 3D du corps humain"
+   "t": "🫀 L'Atlas 3D est ouvert à tous"
   }
  ],
  "mats": {
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "9eaf4aec1d",
+   "date": "2026-12-30",
+   "notes": [
+    {
+     "t": "🫀 L'Atlas 3D est ouvert à tous"
+    }
+   ]
+  },
+  {
    "v": "783eddf42e",
    "date": "2026-12-30",
    "notes": [
@@ -200,15 +209,6 @@
   },
   {
    "v": "f2c8ef1d92",
-   "date": "2026-12-22",
-   "notes": [
-    {
-     "t": "Nouveau look : accueil plus court, 17 couleurs au choix et messages de motivation"
-    }
-   ]
-  },
-  {
-   "v": "4b997d24e1",
    "date": "2026-12-22",
    "notes": [
     {
