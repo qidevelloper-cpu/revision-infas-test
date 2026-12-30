@@ -20,7 +20,7 @@ function decodeBones(buf,meta){const u=new Uint8Array(buf),G={};
 const M4=THREE.Matrix4;
  
 let stillT=0,occ=true;const REPOS=120;
-const REG={cle:'atlas3d:',angle:1.5,recul:500,loin:9000,bornes:[.06,3.08],repere:true,vitesse:[.0095,.0085],
+const REG={cle:'atlas3d:',angle:1.5,recul:500,loin:9000,repere:true,vue:()=>{const[t,p]=st.M.view||[0,1.5];return[near(t,orb.T),p]},vitesse:[.0095,.0085],
  lumieres(){scene.add(new THREE.HemisphereLight(0xffffff,0xc4b59b,.57));lampe(0xfff6e6,.5,-.5,.75,1);lampe(0xdfeaff,.14,.9,-.1,.5)},
  champ(o){cam.near=Math.max(2,o.d*.05);cam.far=o.d*4+1000;cam.updateProjectionMatrix()},
  avant(){if(st.M.et)tic();if(st.les)lesTic()},
@@ -38,7 +38,6 @@ const store={
  
 let R,scene,cam,root,st=null,need=true,okGL=true,drag=0;
 const orb={t:0,p:REG.angle,d:REG.recul,c:new V3(),T:0,P:REG.angle,D:REG.recul,C:new V3(),vt:0,vp:0,r:0,R:0,F:null},pt=new Map();
-const borne=p=>Math.max(REG.bornes[0],Math.min(REG.bornes[1],p));
 function initGL(){
  try{R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})}catch(e){okGL=false;$('#err').hidden=false;return}
  R.setPixelRatio(Math.min(devicePixelRatio||1,2));$('#stage').prepend(R.domElement);
@@ -51,7 +50,7 @@ function size(){if(!R)return;const s=$('#stage'),w=s.clientWidth,h=s.clientHeigh
  const change=Math.abs((cam.aspect||1)-w/h)>.02;R.setSize(w,h);cam.aspect=w/h;INS.d=$('.side').classList.contains('avecphoto')?DECALE:0;cam.setViewOffset(w,h,INS.d,(INS.b-INS.t)/2,w,h);
  if(st&&change&&!ZOOM())fit(true);need=true}
 function loop(){requestAnimationFrame(loop);if(!st||$('#view').hidden)return;if(REG.avant)REG.avant();const o=orb;
- if(!drag){o.T+=o.vt;if(o.vp)o.P=borne(o.P+o.vp);o.vt*=.88;o.vp*=.88}
+ if(!drag){o.T+=o.vt;o.P+=o.vp;o.vt*=.88;o.vp*=.88}
  const k=drag?.62:.17,e=Math.abs(o.T-o.t)+Math.abs(o.P-o.p)+Math.abs(o.D-o.d)/o.d+o.c.distanceTo(o.C)/o.d+Math.abs(o.R-o.r);
  if(e>.0006||need){o.t+=(o.T-o.t)*k;o.p+=(o.P-o.p)*k;o.d+=(o.D-o.d)*k;o.r+=(o.R-o.r)*k;o.c.lerp(o.C,k);draw();need=false;if(REG.dessine)REG.dessine()}
  else if(REG.repos)REG.repos()}
@@ -59,7 +58,9 @@ function loop(){requestAnimationFrame(loop);if(!st||$('#view').hidden)return;if(
 const versCamera=(t,p)=>{const v=new V3(Math.sin(p)*Math.sin(t),Math.cos(p),Math.sin(p)*Math.cos(t));return orb.F?v.applyMatrix4(orb.F):v};
 function draw(){const o=orb,s=Math.sin(o.p)||1e-4;
  cam.position.copy(o.c).addScaledVector(versCamera(o.t,s===1e-4?1e-4:o.p),o.d);if(REG.champ)REG.champ(o);
- cam.up.set(0,s<0?-1:1,0);if(o.F)cam.up.applyMatrix4(o.F);cam.lookAt(o.c);if(o.r)cam.rotateZ(o.r);cam.updateMatrixWorld();R.render(scene,cam);majRemet();pins();if(REG.image)REG.image()}
+ cam.up.set(0,s<0?-1:1,0);if(o.F)cam.up.applyMatrix4(o.F);cam.lookAt(o.c);envers=2*(cam.quaternion.w**2+cam.quaternion.y**2)-1<ENVERS;if(o.r)cam.rotateZ(o.r);cam.updateMatrixWorld();R.render(scene,cam);majRemet();pins();if(REG.image)REG.image()}
+ 
+const ENVERS=-.25;let envers=false;
  
  
 const droit=()=>{orb.R=Math.round(orb.R/(2*Math.PI))*2*Math.PI};
@@ -75,17 +76,20 @@ const AIMANT={taille:.05,ecart:.008,angle:.12},penchee=()=>Math.abs(Math.sin((or
 const bougee=()=>!!PLACE.cu&&orb.D===PLACE.du&&orb.C.equals(PLACE.cu);
 function notePlace(){if(!bougee()){PLACE.c=orb.C.clone();PLACE.d=orb.D;PLACE.r=orb.R;PLACE.zoom=ZOOM()}}
 function noteGeste(){PLACE.cu=orb.C.clone();PLACE.du=orb.D}
-function remetImage(){if(!bougee())return;orb.C.copy(PLACE.c);orb.D=PLACE.d;PLACE.cu=null;droit();if(!PLACE.zoom)st.zoomed=st.z=false;need=true}
-function majRemet(){const s=$('#stage');if(bougee()&&(Math.abs(orb.D/PLACE.d-1)>.02||orb.C.distanceTo(PLACE.c)>AIMANT.ecart*PLACE.d||penchee()>.05))REMET.montre(s,remetImage);else REMET.cache(s)}
+function remetImage(){if(envers){quitteRepere();orb.vt=orb.vp=0;[orb.T,orb.P]=REG.vue();need=true}if(!bougee())return;orb.C.copy(PLACE.c);orb.D=PLACE.d;PLACE.cu=null;droit();if(!PLACE.zoom)st.zoomed=st.z=false;need=true}
+function majRemet(){const s=$('#stage');if(envers||bougee()&&(Math.abs(orb.D/PLACE.d-1)>.02||orb.C.distanceTo(PLACE.c)>AIMANT.ecart*PLACE.d||penchee()>.05))REMET.montre(s,remetImage);else REMET.cache(s)}
 function deplaceImage(dx,dy){notePlace();const u=parPixel(orb.D);orb.C.addScaledVector(axeEcran(0),-dx*u).addScaledVector(axeEcran(1),dy*u);const D=orb.D;zoom(1);orb.D=D;gardeVisible();noteGeste()}
  
 function zoomeImage(k,x,y){notePlace();const r=$('#stage').getBoundingClientRect(),ox=x-r.left-r.width/2+INS.d,oy=y-r.top-(r.height-INS.b+INS.t)/2,C=orb.C.clone(),u=parPixel(orb.D);zoom(k);const e=u-parPixel(orb.D);orb.C.copy(C).addScaledVector(axeEcran(0),ox*e).addScaledVector(axeEcran(1),-oy*e);
  gardeVisible();noteGeste()}
  
-function tourneImage(dx,dy){const c=Math.cos(orb.R),z=Math.sin(orb.R);orb.T-=(dx*c+dy*z)*REG.vitesse[0];orb.P=borne(orb.P-(dy*c-dx*z)*REG.vitesse[1]);need=true}
+const sensTour=()=>Math.sin(orb.P)<0?-1:1;    
+function tourneImage(dx,dy){const c=Math.cos(orb.R),z=Math.sin(orb.R);orb.T-=(dx*c+dy*z)*sensTour()*REG.vitesse[0];orb.P-=(dy*c-dx*z)*REG.vitesse[1];need=true}
  
 const VUE_RASANTE=.95;    
-function prendRepere(){if(!REG.repere||Math.abs(orb.p-Math.PI/2)<VUE_RASANTE)return;
+ 
+function moinsDeTours(){for(const[v,V]of[['t','T'],['p','P']]){const n=Math.round(orb[V]/(2*Math.PI))*2*Math.PI;orb[v]-=n;orb[V]-=n}}
+function prendRepere(){moinsDeTours();if(!REG.repere||Math.abs(orb.p-Math.PI/2)<VUE_RASANTE)return;
  orb.F=new THREE.Matrix4().makeBasis(axeEcran(0),axeEcran(1),axeEcran(2));orb.t=orb.T=orb.r=orb.R=0;orb.p=orb.P=Math.PI/2}
 const anglesDe=v=>[Math.atan2(v.x,v.z),Math.acos(Math.max(-1,Math.min(1,v.y)))],anglesVus=()=>orb.F?anglesDe(versCamera(orb.T,orb.P)):[orb.T,orb.P];
  
@@ -96,7 +100,7 @@ function bindStage(){const s=$('#stage');premiereAide();
  ecouteGestes(s,{pret:()=>!!st,debut(n){drag=n;orb.vt=orb.vp=0;if(n===1)prendRepere();milieu=typeof bbNow==='function'?bbNow().getCenter(new V3()):new V3()},fin(){drag=0},
   tourne:tourneImage,deplace:deplaceImage,zoome:zoomeImage,penche(r){notePlace();orb.R+=r;need=true;noteGeste()},
   finDeux(){if(bougee()&&Math.abs(orb.D/PLACE.d-1)<AIMANT.taille&&orb.C.distanceTo(PLACE.c)<AIMANT.ecart*PLACE.d&&penchee()<AIMANT.angle)remetImage()},
-  lance(vx,vy){if(LENT.matches)return;orb.vt=-vx*REG.vitesse[0]*ELAN;orb.vp=-vy*REG.vitesse[1]*ELAN},touche(e){if(REG.toucher)REG.toucher(e)},double(x,y){if(bougee())remetImage();else if(ZOOM())$('#bRe').click();else zoomeImage(.55,x,y)}});
+  lance(vx,vy){if(LENT.matches)return;orb.vt=-vx*sensTour()*REG.vitesse[0]*ELAN;orb.vp=-vy*REG.vitesse[1]*ELAN},touche(e){if(REG.toucher)REG.toucher(e)},double(x,y){if(bougee())remetImage();else if(ZOOM())$('#bRe').click();else zoomeImage(.55,x,y)}});
  brancheBoutons($('.side'),s,(k,x,y)=>{milieu=orb.C.clone();zoomeImage(k,x,y)})}
  
 const INS={t:0,b:0,d:0},VT={vues:'🧭 Changer la vue',parts:'📍 Parties',cours:'📖 Cours'};let volet=null;

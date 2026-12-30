@@ -670,7 +670,7 @@ body.dl-on{padding-bottom:104px}
 <script>const TETE=(s,t)=>'<small>'+s+'</small>'+t+'<div class="sig">Créé par <b>Daniel Noufe</b> · INFAS</div>';/* ---------- bouton « ↩️ Remettre en place » : un seul pour les images 3D et les photos (photos 2 à 4 approuvées, 29/12/2026) ----------
    montre(zone, f) : zone = surface de l'image, f = ce que fait le bouton. Il se pose au-dessus des boutons du bas et part avec l'image. */
 const REMET=(()=>{let b=null,z=null,f=null,garde=0;
- const vu=e=>e.getClientRects().length>0,DESSUS='.outils,#bas,#fbas,.pbas,#dl.court,#qout button';
+ const vu=e=>e.getClientRects().length>0,DESSUS='.outils,#bas,#fbas,.pbas,#dl.court,#qout button,#sTxt';
  function place(){const r=z.getBoundingClientRect();let y=r.bottom;for(const e of document.querySelectorAll(DESSUS)){if(!vu(e)||e.closest('#photo')!==z.closest('#photo'))continue;   /* sous la photo ouverte, les boutons de la fiche ne comptent pas */
    const t=e.getBoundingClientRect().top;if(t>r.top+r.height*.3&&t<y)y=t}b.style.bottom=Math.round(innerHeight-y+12)+'px';b.style.left=Math.round(r.left+r.width/2)+'px'}
  function cache(de){if(de&&de!==z||!b)return;clearInterval(garde);garde=0;z=f=null;b.hidden=true}
@@ -861,7 +861,7 @@ function brancheBoutons(cote,s,zoome){
 let finMessage=0;
 function messageGeste(s,t){clearTimeout(finMessage);document.querySelectorAll('.gmsg').forEach(m=>m.remove());const m=document.createElement('div');m.className='gmsg';m.setAttribute('role','status');m.textContent=t;s.append(m);finMessage=setTimeout(()=>m.remove(),1800)}
 /* ----- aide : montrée une seule fois, à la première image 3D ; de nouveau par le menu ⋮ ----- */
-const LECON=[['👆','Un doigt','tourne l’image'],['✌️','Deux doigts','la montent, la descendent, la déplacent'],['🤏','Écarte ou pince','pour zoomer'],['👆👆','Touche deux fois','pour agrandir, puis pour revenir']],DUREE_AIDE=9000;
+const LECON=[['👆','Un doigt','tourne l’image dans tous les sens'],['✌️','Deux doigts','la montent, la descendent, la déplacent'],['🤏','Écarte ou pince','pour zoomer'],['👆👆','Touche deux fois','pour agrandir, puis pour revenir']],DUREE_AIDE=9000;
 let finAide=0;
 const aideVue=v=>{try{if(v===undefined)return localStorage.getItem('atlas:gestes')==='1';localStorage.setItem('atlas:gestes',v)}catch(e){return true/* navigation privée : on n'insiste pas à chaque image */}};
 function cacheAideGestes(){clearTimeout(finAide);document.querySelectorAll('.gaide').forEach(d=>d.remove())}

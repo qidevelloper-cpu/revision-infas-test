@@ -62,7 +62,7 @@ const M=[
 
 'use strict';
  
-const REG={cle:'peau3d:',angle:1.2,recul:300,loin:3000,bornes:[.05,1.75],vitesse:[.009,.008],
+const REG={cle:'peau3d:',angle:1.2,recul:300,loin:3000,vue:()=>st.q?[.45,.62]:[.32,1.12],vitesse:[.009,.008],
  lumieres(){scene.add(new THREE.HemisphereLight(0xffffff,0xd8c8b8,.68));lampe(0xfff4e6,.5,-.8,1,.55)}};
  
 const $=s=>ROOT.querySelector(s);
@@ -72,7 +72,6 @@ const store={
  
 let R,scene,cam,root,st=null,need=true,okGL=true,drag=0;
 const orb={t:0,p:REG.angle,d:REG.recul,c:new V3(),T:0,P:REG.angle,D:REG.recul,C:new V3(),vt:0,vp:0,r:0,R:0,F:null},pt=new Map();
-const borne=p=>Math.max(REG.bornes[0],Math.min(REG.bornes[1],p));
 function initGL(){
  try{R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})}catch(e){okGL=false;$('#err').hidden=false;return}
  R.setPixelRatio(Math.min(devicePixelRatio||1,2));$('#stage').prepend(R.domElement);
@@ -85,7 +84,7 @@ function size(){if(!R)return;const s=$('#stage'),w=s.clientWidth,h=s.clientHeigh
  const change=Math.abs((cam.aspect||1)-w/h)>.02;R.setSize(w,h);cam.aspect=w/h;INS.d=$('.side').classList.contains('avecphoto')?DECALE:0;cam.setViewOffset(w,h,INS.d,(INS.b-INS.t)/2,w,h);
  if(st&&change&&!ZOOM())fit(true);need=true}
 function loop(){requestAnimationFrame(loop);if(!st||$('#view').hidden)return;if(REG.avant)REG.avant();const o=orb;
- if(!drag){o.T+=o.vt;if(o.vp)o.P=borne(o.P+o.vp);o.vt*=.88;o.vp*=.88}
+ if(!drag){o.T+=o.vt;o.P+=o.vp;o.vt*=.88;o.vp*=.88}
  const k=drag?.62:.17,e=Math.abs(o.T-o.t)+Math.abs(o.P-o.p)+Math.abs(o.D-o.d)/o.d+o.c.distanceTo(o.C)/o.d+Math.abs(o.R-o.r);
  if(e>.0006||need){o.t+=(o.T-o.t)*k;o.p+=(o.P-o.p)*k;o.d+=(o.D-o.d)*k;o.r+=(o.R-o.r)*k;o.c.lerp(o.C,k);draw();need=false;if(REG.dessine)REG.dessine()}
  else if(REG.repos)REG.repos()}
@@ -93,7 +92,9 @@ function loop(){requestAnimationFrame(loop);if(!st||$('#view').hidden)return;if(
 const versCamera=(t,p)=>{const v=new V3(Math.sin(p)*Math.sin(t),Math.cos(p),Math.sin(p)*Math.cos(t));return orb.F?v.applyMatrix4(orb.F):v};
 function draw(){const o=orb,s=Math.sin(o.p)||1e-4;
  cam.position.copy(o.c).addScaledVector(versCamera(o.t,s===1e-4?1e-4:o.p),o.d);if(REG.champ)REG.champ(o);
- cam.up.set(0,s<0?-1:1,0);if(o.F)cam.up.applyMatrix4(o.F);cam.lookAt(o.c);if(o.r)cam.rotateZ(o.r);cam.updateMatrixWorld();R.render(scene,cam);majRemet();pins();if(REG.image)REG.image()}
+ cam.up.set(0,s<0?-1:1,0);if(o.F)cam.up.applyMatrix4(o.F);cam.lookAt(o.c);envers=2*(cam.quaternion.w**2+cam.quaternion.y**2)-1<ENVERS;if(o.r)cam.rotateZ(o.r);cam.updateMatrixWorld();R.render(scene,cam);majRemet();pins();if(REG.image)REG.image()}
+ 
+const ENVERS=-.25;let envers=false;
  
  
 const droit=()=>{orb.R=Math.round(orb.R/(2*Math.PI))*2*Math.PI};
@@ -109,27 +110,31 @@ const AIMANT={taille:.05,ecart:.008,angle:.12},penchee=()=>Math.abs(Math.sin((or
 const bougee=()=>!!PLACE.cu&&orb.D===PLACE.du&&orb.C.equals(PLACE.cu);
 function notePlace(){if(!bougee()){PLACE.c=orb.C.clone();PLACE.d=orb.D;PLACE.r=orb.R;PLACE.zoom=ZOOM()}}
 function noteGeste(){PLACE.cu=orb.C.clone();PLACE.du=orb.D}
-function remetImage(){if(!bougee())return;orb.C.copy(PLACE.c);orb.D=PLACE.d;PLACE.cu=null;droit();if(!PLACE.zoom)st.zoomed=st.z=false;need=true}
-function majRemet(){const s=$('#stage');if(bougee()&&(Math.abs(orb.D/PLACE.d-1)>.02||orb.C.distanceTo(PLACE.c)>AIMANT.ecart*PLACE.d||penchee()>.05))REMET.montre(s,remetImage);else REMET.cache(s)}
+function remetImage(){if(envers){quitteRepere();orb.vt=orb.vp=0;[orb.T,orb.P]=REG.vue();need=true}if(!bougee())return;orb.C.copy(PLACE.c);orb.D=PLACE.d;PLACE.cu=null;droit();if(!PLACE.zoom)st.zoomed=st.z=false;need=true}
+function majRemet(){const s=$('#stage');if(envers||bougee()&&(Math.abs(orb.D/PLACE.d-1)>.02||orb.C.distanceTo(PLACE.c)>AIMANT.ecart*PLACE.d||penchee()>.05))REMET.montre(s,remetImage);else REMET.cache(s)}
 function deplaceImage(dx,dy){notePlace();const u=parPixel(orb.D);orb.C.addScaledVector(axeEcran(0),-dx*u).addScaledVector(axeEcran(1),dy*u);const D=orb.D;zoom(1);orb.D=D;gardeVisible();noteGeste()}
  
 function zoomeImage(k,x,y){notePlace();const r=$('#stage').getBoundingClientRect(),ox=x-r.left-r.width/2+INS.d,oy=y-r.top-(r.height-INS.b+INS.t)/2,C=orb.C.clone(),u=parPixel(orb.D);zoom(k);const e=u-parPixel(orb.D);orb.C.copy(C).addScaledVector(axeEcran(0),ox*e).addScaledVector(axeEcran(1),-oy*e);
  gardeVisible();noteGeste()}
  
-function tourneImage(dx,dy){const c=Math.cos(orb.R),z=Math.sin(orb.R);orb.T-=(dx*c+dy*z)*REG.vitesse[0];orb.P=borne(orb.P-(dy*c-dx*z)*REG.vitesse[1]);need=true}
+const sensTour=()=>Math.sin(orb.P)<0?-1:1;    
+function tourneImage(dx,dy){const c=Math.cos(orb.R),z=Math.sin(orb.R);orb.T-=(dx*c+dy*z)*sensTour()*REG.vitesse[0];orb.P-=(dy*c-dx*z)*REG.vitesse[1];need=true}
  
 const VUE_RASANTE=.95;    
-function prendRepere(){if(!REG.repere||Math.abs(orb.p-Math.PI/2)<VUE_RASANTE)return;
- orb.F=new THREE.Matrix4().makeBasis(axeEcran(0),axeEcran(1),axeEcran(2));orb.t=orb.T=orb.r=orb.R=0;orb.p=orb.P=Math.PI/2}
-
  
-
+function moinsDeTours(){for(const[v,V]of[['t','T'],['p','P']]){const n=Math.round(orb[V]/(2*Math.PI))*2*Math.PI;orb[v]-=n;orb[V]-=n}}
+function prendRepere(){moinsDeTours();if(!REG.repere||Math.abs(orb.p-Math.PI/2)<VUE_RASANTE)return;
+ orb.F=new THREE.Matrix4().makeBasis(axeEcran(0),axeEcran(1),axeEcran(2));orb.t=orb.T=orb.r=orb.R=0;orb.p=orb.P=Math.PI/2}
+const anglesDe=v=>[Math.atan2(v.x,v.z),Math.acos(Math.max(-1,Math.min(1,v.y)))];
+ 
+function quitteRepere(){if(!orb.F)return;const z=versCamera(orb.t,orb.p),y=axeEcran(1),x=new V3(0,1,0).cross(z).normalize(),h=z.clone().cross(x);
+ [orb.t,orb.p]=anglesDe(z);orb.F=null;orb.T=orb.t;orb.P=orb.p;orb.r=Math.atan2(-y.dot(x),y.dot(h));orb.R=0}
 const ELAN=2.6;    
 function bindStage(){const s=$('#stage');premiereAide();
  ecouteGestes(s,{pret:()=>!!st,debut(n){drag=n;orb.vt=orb.vp=0;if(n===1)prendRepere();milieu=typeof bbNow==='function'?bbNow().getCenter(new V3()):new V3()},fin(){drag=0},
   tourne:tourneImage,deplace:deplaceImage,zoome:zoomeImage,penche(r){notePlace();orb.R+=r;need=true;noteGeste()},
   finDeux(){if(bougee()&&Math.abs(orb.D/PLACE.d-1)<AIMANT.taille&&orb.C.distanceTo(PLACE.c)<AIMANT.ecart*PLACE.d&&penchee()<AIMANT.angle)remetImage()},
-  lance(vx,vy){if(LENT.matches)return;orb.vt=-vx*REG.vitesse[0]*ELAN;orb.vp=-vy*REG.vitesse[1]*ELAN},touche(e){if(REG.toucher)REG.toucher(e)},double(x,y){if(bougee())remetImage();else if(ZOOM())$('#bRe').click();else zoomeImage(.55,x,y)}});
+  lance(vx,vy){if(LENT.matches)return;orb.vt=-vx*sensTour()*REG.vitesse[0]*ELAN;orb.vp=-vy*REG.vitesse[1]*ELAN},touche(e){if(REG.toucher)REG.toucher(e)},double(x,y){if(bougee())remetImage();else if(ZOOM())$('#bRe').click();else zoomeImage(.55,x,y)}});
  brancheBoutons($('.side'),s,(k,x,y)=>{milieu=orb.C.clone();zoomeImage(k,x,y)})}
  
 const INS={t:0,b:0,d:0},VT={vues:'🧭 Changer la vue',parts:'📍 Parties',cours:'📖 Cours'};let volet=null;
@@ -275,7 +280,7 @@ function zoom(k){orb.D=Math.max(70,Math.min(1000,orb.D*k));if(k<1)orb.C.lerp(new
 function show(id,q){const l=byId[id];if(PASS.refuse('d',q?'quiz':id,q?'Le quiz des lésions':l.n))return;volet=null;$('#homeW').hidden=$('#fic').hidden=true;$('#view').hidden=false;if(!R&&okGL)initGL();const keep=st&&st.q&&q;st={l,zf:q?46:0,vit:false,sel:-1,q:q||null,pins:[],z:false};$('#vT').innerHTML=q?TETE('🧴 Quiz des lésions','Quelle lésion vois-tu ?'):TETE(G[l.g],'🧴 '+l.n);mesure();size();if(okGL){build();pinDom()}
  orb.T=q?.45:.32;orb.P=q?.62:1.12;fit(true);orb.t=orb.T-.3;orb.p=orb.P;tag('');ctrl();ouvrir(null);etat();if(q)quizPane();relay();orb.d=orb.D;orb.c.copy(orb.C);need=true}
 function pinDom(){const P=$('#pins');P.innerHTML='';st.pins=st.q?[]:st.l.p.map((p,i)=>{const b=document.createElement('button');b.className='pin';b.innerHTML='<i>'+(i+1)+'</i>';b.setAttribute('aria-label',p[0]);b.onclick=()=>sel(i);P.append(b);return b})}
-function sel(i){st.sel=i;st.pins.forEach((b,k)=>b.classList.toggle('on',k===i));tag(st.l.p[i][0]);if(st.zf>1){st.zf=0;build();ctrl();fit()}if(Math.cos(orb.T)<.55||orb.P<.5)viewTo(.25,1.15);carte();relay(true);need=true}
+function sel(i){st.sel=i;st.pins.forEach((b,k)=>b.classList.toggle('on',k===i));tag(st.l.p[i][0]);if(st.zf>1){st.zf=0;build();ctrl();fit()}if(Math.cos(orb.T)<.55||orb.P<.5||orb.P>1.8)viewTo(.25,1.15);carte();relay(true);need=true}
 let tmr=0;
 function ctrl(){const v=$('#views');v.innerHTML='';const chip=(t,f,on)=>{const b=document.createElement('button');b.className='chip';b.innerHTML=emo(t);if(on!==undefined)b.setAttribute('aria-pressed',on);b.onclick=f;v.append(b);return b};
  chip('Coupe',()=>{st.zf=0;build();ctrl();viewTo(.25,1.15)},st.zf<1);chip('Peau entière',()=>{st.zf=46;build();ctrl();viewTo(.45,.75)},st.zf>40);chip('Dessus',()=>viewTo(0,.06));if(st.l.vitro&&(!st.q||st.q.r))chip('Appuyer (verre)',()=>{st.vit=!st.vit;build();ctrl();if(orb.P>1)viewTo(orb.T,.8)},st.vit);
