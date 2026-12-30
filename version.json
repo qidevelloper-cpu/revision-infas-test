@@ -1,10 +1,10 @@
 {
- "v": "409dfeef99",
+ "v": "783eddf42e",
  "date": "2026-12-30",
  "sig": "6427fc5c166121c0d5c0a0cb666706744e65a2af",
  "notes": [
   {
-   "t": "Nouvelle mise à jour"
+   "t": "🫀 Nouveau : l'Atlas 3D du corps humain"
   }
  ],
  "mats": {
@@ -115,11 +115,11 @@
  },
  "hist": [
   {
-   "v": "409dfeef99",
+   "v": "783eddf42e",
    "date": "2026-12-30",
    "notes": [
     {
-     "t": "Nouvelle mise à jour"
+     "t": "🫀 Nouveau : l'Atlas 3D du corps humain"
     }
    ]
   },
@@ -219,5 +219,5 @@
  ],
  "moteur": 2,
  "format": 2,
- "auto": 4
+ "oblig": 1
 }
