@@ -79,7 +79,7 @@ function cadre(){const cible=VUE.c.clone().add(VUE.m),d=VUE.p.clone().sub(VUE.c)
  const W=CAM.aspect,k=Math.tan(VUE.f*Math.PI/360),a0=S.gens&&S.gens.length?.88-.13*doux(IMAGE_HAUTE,IMAGE_HAUTE-.12,W):.88;    
  CAM.fov=360/Math.PI*Math.atan(W<a0?k*a0/W:k);CAM.position.setFromSpherical(s).add(cible);CAM.lookAt(cible);CAM.clearViewOffset();CAM.aspect=W;if(!VUE.libre)VUE.dy=monteVisage(W);const dy=VUE.dy;if(S.gens&&(S.dx||dy))CAM.setViewOffset(1000,1000,-S.dx*1000,dy*1000,1000,1000);CAM.aspect=W;
   CAM.updateProjectionMatrix();CAM.updateMatrixWorld()}
-function camera(p,c,f,ms){VUE.a=VUE.b=0;VUE.z=1;VUE.m.set(0,0,0);VUE.libre=false;if(!ms||DOUX3.matches){VUE.p.copy(p);VUE.c.copy(c);VUE.f=f;redessine();return}const p0=VUE.p.clone(),c0=VUE.c.clone(),f0=VUE.f;bouge(ms,k=>{VUE.p.lerpVectors(p0,p,k);VUE.c.lerpVectors(c0,c,k);VUE.f=f0+(f-f0)*k})}
+function camera(p,c,f,ms){REMET.cache($('#sScene'));VUE.a=VUE.b=0;VUE.z=1;VUE.m.set(0,0,0);VUE.libre=false;if(!ms||DOUX3.matches){VUE.p.copy(p);VUE.c.copy(c);VUE.f=f;redessine();return}const p0=VUE.p.clone(),c0=VUE.c.clone(),f0=VUE.f;bouge(ms,k=>{VUE.p.lerpVectors(p0,p,k);VUE.c.lerpVectors(c0,c,k);VUE.f=f0+(f-f0)*k})}
 const DOUX3=matchMedia('(prefers-reduced-motion: reduce)');
  
 function bouge(ms,f,fin){if(DOUX3.matches){f(1);if(fin)fin();redessine();return}anim.push({t0:performance.now(),ms,f,fin});redessine()}
@@ -2946,12 +2946,14 @@ const LIMITES_TOUR={piece:[.62,-.6,.4],libre:[Infinity,-1.5,1.5]},ZOOM_S=[.7,5],
 function tourneScene(dx,dy){const[l,bas,haut]=enPiece()?LIMITES_TOUR.piece:LIMITES_TOUR.libre;VUE.a=borneS(VUE.a-dx*.006,-l,l);VUE.b=borneS(VUE.b-dy*.005,bas,haut);VUE.libre=true;redessine()}
 const mmParPixel=()=>2*CAM.position.distanceTo(VUE.c.clone().add(VUE.m))*Math.tan(CAM.fov*Math.PI/360)/$('#sScene').clientHeight,axeS=i=>V().setFromMatrixColumn(CAM.matrix,i);
  
-function gardeScene(){const max=VUE.p.distanceTo(VUE.c)*Math.tan(VUE.f*Math.PI/360)*.95;if(VUE.m.length()>max)VUE.m.setLength(max);VUE.libre=true;redessine()}
+function gardeScene(){const max=VUE.p.distanceTo(VUE.c)*Math.tan(VUE.f*Math.PI/360)*.95;if(VUE.m.length()>max)VUE.m.setLength(max);VUE.libre=true;redessine();if(Math.abs(VUE.z-1)>.02||VUE.m.length()>.03*VUE.p.distanceTo(VUE.c))REMET.montre($('#sScene'),remetScene);else REMET.cache($('#sScene'))}
 function deplaceScene(dx,dy){const u=mmParPixel();VUE.m.addScaledVector(axeS(0),-dx*u).addScaledVector(axeS(1),dy*u);gardeScene()}
 function zoomeScene(k,x,y){const z0=VUE.z,u=mmParPixel(),r=$('#sScene').getBoundingClientRect();VUE.z=borneS(z0/k,...ZOOM_S);const e=u*(1-z0/VUE.z);VUE.m.addScaledVector(axeS(0),(x-r.left-r.width*(.5+(S.dx||0)))*e).addScaledVector(axeS(1),-(y-r.top-r.height/2)*e);gardeScene()}
-const remetScene=()=>camera(VUE.p.clone(),VUE.c.clone(),VUE.f);
+const remetScene=()=>{REMET.cache($('#sScene'));camera(VUE.p.clone(),VUE.c.clone(),VUE.f)};
  
-const GESTES_S={pret:()=>!!ETAT&&!!CAM,debut:finisSauf,tourne:tourneScene,deplace:deplaceScene,zoome:zoomeScene,touche,double(x,y){if(VUE.libre)remetScene();else zoomeScene(.5,x,y)},
+const RETOUR_S=1.18;function finZoomScene(){if(VUE.z<RETOUR_S){VUE.z=1;VUE.m.set(0,0,0);REMET.cache($('#sScene'));redessine()}}
+ 
+const GESTES_S={pret:()=>!!ETAT&&!!CAM,debut:finisSauf,tourne:tourneScene,deplace:deplaceScene,zoome:zoomeScene,finZoom:finZoomScene,touche,double(x,y){if(VUE.libre)remetScene();else zoomeScene(.5,x,y)},
  saisit(e){if(!actif('frotte'))return false;const h=sous(e,[S.peau]);return!!(h&&frotte(h,true))},suit(e){if(!TR)return;const h=sous(e,[S.peau]);if(h)frotte(h)},lache(){leveFrotte()}};
 function touche(e){if(actif('plateau')){const h=sous(e,Object.values(S.objets));if(h){let o=h.object;while(o&&!o.id2)o=o.parent;if(o)prend(phase(),o.id2)}return}if(!actif('touche'))return;const h=sous(e,[S.peau]);if(!h)return;const r=phase().juge(origine(h),S,h);repond(r.ok,r.m)}
  

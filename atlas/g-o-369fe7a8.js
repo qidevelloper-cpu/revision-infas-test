@@ -59,9 +59,8 @@ function loop(){requestAnimationFrame(loop);if(!st||$('#view').hidden)return;if(
 const versCamera=(t,p)=>{const v=new V3(Math.sin(p)*Math.sin(t),Math.cos(p),Math.sin(p)*Math.cos(t));return orb.F?v.applyMatrix4(orb.F):v};
 function draw(){const o=orb,s=Math.sin(o.p)||1e-4;
  cam.position.copy(o.c).addScaledVector(versCamera(o.t,s===1e-4?1e-4:o.p),o.d);if(REG.champ)REG.champ(o);
- cam.up.set(0,s<0?-1:1,0);if(o.F)cam.up.applyMatrix4(o.F);cam.lookAt(o.c);if(o.r)cam.rotateZ(o.r);cam.updateMatrixWorld();R.render(scene,cam);pins();if(REG.image)REG.image()}
+ cam.up.set(0,s<0?-1:1,0);if(o.F)cam.up.applyMatrix4(o.F);cam.lookAt(o.c);if(o.r)cam.rotateZ(o.r);cam.updateMatrixWorld();R.render(scene,cam);majRemet();pins();if(REG.image)REG.image()}
  
-const PENCHE_MIN=.22;    
  
 const droit=()=>{orb.R=Math.round(orb.R/(2*Math.PI))*2*Math.PI};
 const axeEcran=i=>new V3().setFromMatrixColumn(cam.matrix,i),LENT=matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,10 +68,17 @@ let milieu=new V3();
  
 const parPixel=d=>2*d*Math.tan(cam.fov*Math.PI/360)/$('#stage').clientHeight;
 function gardeVisible(){const ecart=orb.C.clone().sub(milieu),max=orb.D*Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect)*1.1;if(ecart.length()>max)orb.C.copy(milieu).add(ecart.setLength(max));need=true}
-function deplaceImage(dx,dy){const u=parPixel(orb.D);orb.C.addScaledVector(axeEcran(0),-dx*u).addScaledVector(axeEcran(1),dy*u);zoom(1);gardeVisible()}
  
-function zoomeImage(k,x,y){const r=$('#stage').getBoundingClientRect(),ox=x-r.left-r.width/2+INS.d,oy=y-r.top-(r.height-INS.b+INS.t)/2,C=orb.C.clone(),u=parPixel(orb.D);zoom(k);const e=u-parPixel(orb.D);orb.C.copy(C).addScaledVector(axeEcran(0),ox*e).addScaledVector(axeEcran(1),-oy*e);
- gardeVisible()}
+const PLACE={c:null,d:0,zoom:false,cu:null,du:0},RETOUR=1.18;    
+const bougee=()=>!!PLACE.cu&&orb.D===PLACE.du&&orb.C.equals(PLACE.cu);
+function notePlace(){if(!bougee()){PLACE.c=orb.C.clone();PLACE.d=orb.D;PLACE.zoom=ZOOM()}}
+function noteGeste(){PLACE.cu=orb.C.clone();PLACE.du=orb.D}
+function remetImage(){if(!bougee())return;orb.C.copy(PLACE.c);orb.D=PLACE.d;PLACE.cu=null;droit();if(!PLACE.zoom)st.zoomed=st.z=false;need=true}
+function majRemet(){const s=$('#stage');if(bougee()&&(Math.abs(orb.D/PLACE.d-1)>.02||orb.C.distanceTo(PLACE.c)>.03*PLACE.d))REMET.montre(s,remetImage);else REMET.cache(s)}
+function deplaceImage(dx,dy){notePlace();const u=parPixel(orb.D);orb.C.addScaledVector(axeEcran(0),-dx*u).addScaledVector(axeEcran(1),dy*u);const D=orb.D;zoom(1);orb.D=D;gardeVisible();noteGeste()}
+ 
+function zoomeImage(k,x,y){notePlace();const r=$('#stage').getBoundingClientRect(),ox=x-r.left-r.width/2+INS.d,oy=y-r.top-(r.height-INS.b+INS.t)/2,C=orb.C.clone(),u=parPixel(orb.D);zoom(k);const e=u-parPixel(orb.D);orb.C.copy(C).addScaledVector(axeEcran(0),ox*e).addScaledVector(axeEcran(1),-oy*e);
+ gardeVisible();noteGeste()}
  
 function tourneImage(dx,dy){const c=Math.cos(orb.R),z=Math.sin(orb.R);orb.T-=(dx*c+dy*z)*REG.vitesse[0];orb.P=borne(orb.P-(dy*c-dx*z)*REG.vitesse[1]);need=true}
  
@@ -86,8 +92,8 @@ function quitteRepere(){if(!orb.F)return;const z=versCamera(orb.t,orb.p),y=axeEc
 const ELAN=2.6;    
 function bindStage(){const s=$('#stage');premiereAide();
  ecouteGestes(s,{pret:()=>!!st,debut(n){drag=n;orb.vt=orb.vp=0;if(n===1)prendRepere();milieu=typeof bbNow==='function'?bbNow().getCenter(new V3()):new V3()},fin(){drag=0},
-  tourne:tourneImage,deplace:deplaceImage,zoome:zoomeImage,penche(r){orb.R+=r;need=true},redresse(){if(Math.abs(orb.R-Math.round(orb.R/(2*Math.PI))*2*Math.PI)<PENCHE_MIN)droit()},
-  lance(vx,vy){if(LENT.matches)return;orb.vt=-vx*REG.vitesse[0]*ELAN;orb.vp=-vy*REG.vitesse[1]*ELAN},touche(e){if(REG.toucher)REG.toucher(e)},double(x,y){if(ZOOM())$('#bRe').click();else zoomeImage(.55,x,y)}});
+  tourne:tourneImage,deplace:deplaceImage,zoome:zoomeImage,finZoom(){if(bougee()&&PLACE.d/orb.D<RETOUR)remetImage()},
+  lance(vx,vy){if(LENT.matches)return;orb.vt=-vx*REG.vitesse[0]*ELAN;orb.vp=-vy*REG.vitesse[1]*ELAN},touche(e){if(REG.toucher)REG.toucher(e)},double(x,y){if(bougee())remetImage();else if(ZOOM())$('#bRe').click();else zoomeImage(.55,x,y)}});
  brancheBoutons($('.side'),s,(k,x,y)=>{milieu=orb.C.clone();zoomeImage(k,x,y)})}
  
 const INS={t:0,b:0,d:0},VT={vues:'🧭 Changer la vue',parts:'📍 Parties',cours:'📖 Cours'};let volet=null;

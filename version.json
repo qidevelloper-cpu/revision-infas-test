@@ -1,7 +1,7 @@
 {
- "v": "1c1304f7bc",
- "date": "2026-12-29",
- "sig": "c6ec3cdd7becdef1e3f19a0b48fe3e92c17fff21",
+ "v": "b139ab3800",
+ "date": "2026-12-30",
+ "sig": "117d993326c596c7c713a0445c805f5dc53d5f44",
  "notes": [
   {
    "t": "Nouvelle mise à jour"
@@ -115,8 +115,8 @@
  },
  "hist": [
   {
-   "v": "1c1304f7bc",
-   "date": "2026-12-29",
+   "v": "b139ab3800",
+   "date": "2026-12-30",
    "notes": [
     {
      "t": "Nouvelle mise à jour"
