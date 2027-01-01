@@ -1,5 +1,5 @@
 {
- "v": "cc6f0928db",
+ "v": "5fabc63d7b",
  "date": "2027-01-01",
  "sig": "bf098b03767bcd470021eb42e72e62b5cc170b83",
  "notes": [
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "5fabc63d7b",
+   "date": "2027-01-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "cc6f0928db",
    "date": "2027-01-01",
    "notes": [
@@ -194,18 +203,9 @@
      "t": "Nouvelle mise à jour"
     }
    ]
-  },
-  {
-   "v": "b50b0e7daf",
-   "date": "2026-12-24",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
-    }
-   ]
   }
  ],
  "moteur": 2,
  "format": 2,
- "auto": 3
+ "oblig": 1
 }
