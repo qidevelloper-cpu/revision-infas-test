@@ -1,10 +1,10 @@
 {
- "v": "4866610a76",
+ "v": "e3a0064ec7",
  "date": "2027-01-01",
- "sig": "05cdcee0bede5a8ac1a3939d6349255850f02ea8",
+ "sig": "8b3dfa3ce270f7454b4977c9ff210f0ad80b0225",
  "notes": [
   {
-   "t": "🎟️ Active ton Premium avec un simple code"
+   "t": "Nouvelle mise à jour"
   }
  ],
  "mats": {
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "e3a0064ec7",
+   "date": "2027-01-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
    "v": "4866610a76",
    "date": "2027-01-01",
    "notes": [
@@ -206,19 +215,9 @@
      "m": "xprepade"
     }
    ]
-  },
-  {
-   "v": "45d60515fc",
-   "date": "2026-12-23",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour"
-    }
-   ]
   }
  ],
  "moteur": 2,
  "format": 2,
- "oblig": 1,
- "auto": 2
+ "oblig": 1
 }
