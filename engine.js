@@ -4338,12 +4338,14 @@ window.riPresenceNom=f=>{try{return RIC.presence(f)}catch(e){}};
   /* un lien WhatsApp n'emporte jamais de photo : si le téléphone sait partager un fichier, l'élève choisit sa capture et la partage avec le message (choix de Daniel, 01/01/2027) */
   const partageFichier=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]}))}catch(e){return false}};
   const partager=(f,p)=>navigator.share({files:[f],text:msgCapture(p)}).then(()=>RIC.track('contact_admin',{motif:'capture_photo',plan:p?p.id:''}));
-  const boutonPartage=(f,p)=>{let b=$('#riobP',o);if(!b){b=document.createElement('button');b.id='riobP';b.className='btn ri-wab';b.style.cssText='width:100%;margin-top:10px';const c=$('a[data-cap]',o);if(c)c.after(b);else o.appendChild(b)}
-   b.textContent='📤 Partager ma capture sur WhatsApp';b.onclick=()=>partager(f,p).catch(e=>{if(!e||e.name!=='AbortError'){RIERR.noter('offres:capture',e);location.href=capture(p)}})};
+  /* après le choix de la photo : aperçu + « Envoyer la photo sur WhatsApp » ; ce toucher ouvre le partage à coup sûr (photo approuvée par Daniel, 01/01/2027) */
+  const apercuCapture=(f,p)=>{let w=$('#riobV',o);if(!w){w=document.createElement('div');w.id='riobV';const c=$('a[data-cap]',o);if(c)c.replaceWith(w);else o.querySelector('.pbox').appendChild(w)}
+   let u='';try{u=URL.createObjectURL(f)}catch(e){}   /* sans aperçu, l'envoi marche quand même */
+   w.innerHTML=`<div class="ri-cot" style="margin-top:14px">Ta capture</div><div class="ri-capv">${u?`<img loading="lazy" decoding="async" src="${u}" alt="Ta capture">`:''}<div class="muted small">Vérifie que c’est bien la capture de ton paiement Wave.<br><button type="button" class="ri-capch" id="riobH">Changer de photo</button></div></div><button class="btn ri-wab ri-capenv" id="riobP">📤 Envoyer la photo sur WhatsApp</button>`;
+   $('#riobH',o).onclick=()=>envoyerCapture(p);
+   $('#riobP',o).onclick=()=>partager(f,p).catch(e=>{if(e&&e.name==='AbortError')return;RIERR.noter('offres:capture',e);location.href=capture(p)})};
   const envoyerCapture=p=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.style.display='none';document.body.appendChild(inp);
-   inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;
-    partager(f,p).catch(e=>{if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){boutonPartage(f,p);return}   /* geste trop ancien : un deuxième toucher suffit */
-     RIERR.noter('offres:capture',e);location.href=capture(p)})};
+   inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.remove();if(f)apercuCapture(f,p)};
    inp.click()};
   const champNom=()=>sansNom?`<input class="tin" id="riobN" autocomplete="name" maxlength="80" placeholder="Ton nom et prénom" aria-label="Ton nom et prénom" value="${esc(nom)}" style="margin-top:12px">`:'';
   const erreur='<div id="riobE" class="small ri-obe" role="alert"></div>';
