@@ -1,10 +1,10 @@
 {
- "v": "7d029932f0",
+ "v": "28a24dac7f",
  "date": "2027-01-01",
  "sig": "935e6cb12dc8d585239529f1be632aad203c7614",
  "notes": [
   {
-   "t": "Paiement Wave (essai)"
+   "t": "🌊 Paie ton Pass avec Wave dans l'appli"
   }
  ],
  "mats": {
@@ -115,11 +115,11 @@
  },
  "hist": [
   {
-   "v": "7d029932f0",
+   "v": "28a24dac7f",
    "date": "2027-01-01",
    "notes": [
     {
-     "t": "Paiement Wave (essai)"
+     "t": "🌊 Paie ton Pass avec Wave dans l'appli"
     }
    ]
   },
@@ -207,5 +207,6 @@
  ],
  "moteur": 2,
  "format": 2,
- "auto": 4
+ "oblig": 1,
+ "auto": 2
 }
