@@ -4335,18 +4335,6 @@ window.riPresenceNom=f=>{try{return RIC.presence(f)}catch(e){}};
   const WAVE_LIEN='https://pay.wave.com/m/M_ci_kAcBVdk53ehz/c/ci/',wave=p=>WAVE_LIEN+'?amount='+Math.round(OF.prix(p));
   const msgCapture=p=>{const niv=S&&S.fil?' ('+[S.fil,S.niv].filter(Boolean).join(' ')+')':'';
    return `Bonjour, je suis ${nom.trim()}${niv} sur Révision INFAS.\nJ’ai payé ${p?'le '+p.nom+' ('+fr(OF.prix(p))+')':'mon Pass'} avec Wave. Voici la capture du paiement.\nMerci de m’envoyer mon code.`},capture=p=>RIC.waAdmin(msgCapture(p));
-  /* un lien WhatsApp n'emporte jamais de photo : si le téléphone sait partager un fichier, l'élève choisit sa capture et la partage avec le message (choix de Daniel, 01/01/2027) */
-  const partageFichier=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]}))}catch(e){return false}};
-  const partager=(f,p)=>navigator.share({files:[f],text:msgCapture(p)}).then(()=>RIC.track('contact_admin',{motif:'capture_photo',plan:p?p.id:''}));
-  /* après le choix de la photo : aperçu + « Envoyer la photo sur WhatsApp » ; ce toucher ouvre le partage à coup sûr (photo approuvée par Daniel, 01/01/2027) */
-  const apercuCapture=(f,p)=>{let w=$('#riobV',o);if(!w){w=document.createElement('div');w.id='riobV';const c=$('a[data-cap]',o);if(c)c.replaceWith(w);else o.querySelector('.pbox').appendChild(w)}
-   let u='';try{u=URL.createObjectURL(f)}catch(e){}   /* sans aperçu, l'envoi marche quand même */
-   w.innerHTML=`<div class="ri-cot" style="margin-top:14px">Ta capture</div><div class="ri-capv">${u?`<img loading="lazy" decoding="async" src="${u}" alt="Ta capture">`:''}<div class="muted small">Vérifie que c’est bien la capture de ton paiement Wave.<br><button type="button" class="ri-capch" id="riobH">Changer de photo</button></div></div><button class="btn ri-wab ri-capenv" id="riobP">📤 Envoyer la photo sur WhatsApp</button>`;
-   $('#riobH',o).onclick=()=>envoyerCapture(p);
-   $('#riobP',o).onclick=()=>partager(f,p).catch(e=>{if(e&&e.name==='AbortError')return;RIERR.noter('offres:capture',e);location.href=capture(p)})};
-  const envoyerCapture=p=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.style.display='none';document.body.appendChild(inp);
-   inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.remove();if(f)apercuCapture(f,p)};
-   inp.click()};
   const champNom=()=>sansNom?`<input class="tin" id="riobN" autocomplete="name" maxlength="80" placeholder="Ton nom et prénom" aria-label="Ton nom et prénom" value="${esc(nom)}" style="margin-top:12px">`:'';
   const erreur='<div id="riobE" class="small ri-obe" role="alert"></div>';
   const code=t=>`<div class="ri-cot">${t}</div>${nomVu?champNom():''}<div class="ri-codel"><input class="tin" id="riobC" autocapitalize="characters" autocomplete="one-time-code" maxlength="24" placeholder="RI-XXXX-XXXX" aria-label="Code d’activation" value="${esc(tape)}"><button class="btn coral" id="riobA">Activer</button></div>${erreur}`;
@@ -4368,7 +4356,7 @@ window.riPresenceNom=f=>{try{return RIC.presence(f)}catch(e){}};
    sur('riofX',()=>o.remove());sur('riobD',()=>aller('choix'));sur('riobB',()=>o.__retour());sur('riobR',()=>aller('choix'));
    $$('[data-wave]',o).forEach(a=>a.addEventListener('click',e=>{if(!nomOk()){e.preventDefault();return}const p=L.find(x=>x.id===a.dataset.wave);RIC.track('paiement_wave',{plan:p.id});
     d={id:p.id,nom:p.nom,px:OF.prix(p),t:Date.now(),wave:1};LS.set(DEM,d);setTimeout(()=>{if(document.body.contains(o))aller('attente')},600)}));
-   $$('[data-cap]',o).forEach(a=>a.addEventListener('click',e=>{if(!nomOk()){e.preventDefault();return}const p=L.find(x=>x.id===a.dataset.cap);if(partageFichier()){e.preventDefault();envoyerCapture(p);return}a.href=capture(p);RIC.track('contact_admin',{motif:'capture',plan:p?p.id:''})}));
+   $$('[data-cap]',o).forEach(a=>a.addEventListener('click',e=>{if(!nomOk()){e.preventDefault();return}const p=L.find(x=>x.id===a.dataset.cap);a.href=capture(p);RIC.track('contact_admin',{motif:'capture',plan:p?p.id:''})}));
    $$('[data-wa]',o).forEach(a=>a.addEventListener('click',e=>{if(!nomOk()){e.preventDefault();return}const p=L.find(x=>x.id===a.dataset.wa);a.href=lien(p);RIC.track('contact_admin',{motif:'code',plan:p.id});d={id:p.id,nom:p.nom,px:OF.prix(p),t:Date.now()};LS.set(DEM,d);setTimeout(()=>{if(document.body.contains(o))aller('attente')},600)}));
    const C=$('#riobC',o),A=$('#riobA',o);if(!C)return;C.onkeydown=e=>{if(e.key==='Enter')A.click()};
    A.onclick=async()=>{const v=C.value.trim(),f=RIC.codeForme(v);if(f){E(f);return}if(!nomOk())return;A.disabled=true;A.textContent='…';E('');let er='';
