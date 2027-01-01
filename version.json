@@ -1,7 +1,7 @@
 {
- "v": "515c3a67fe",
+ "v": "4c749f0610",
  "date": "2027-01-01",
- "sig": "c82cf57a3294b5903990447717f58e031872dfef",
+ "sig": "b5eeb2162d7abe7aaaa14b4324e8d656151f416a",
  "notes": [
   {
    "t": "Paiement Wave (essai)"
@@ -115,7 +115,7 @@
  },
  "hist": [
   {
-   "v": "515c3a67fe",
+   "v": "4c749f0610",
    "date": "2027-01-01",
    "notes": [
     {
