@@ -1,10 +1,10 @@
 {
- "v": "ae6091d7a2",
+ "v": "4866610a76",
  "date": "2027-01-01",
- "sig": "5e721fd37f9c19ad2126f43e459f59b92f27ae08",
+ "sig": "05cdcee0bede5a8ac1a3939d6349255850f02ea8",
  "notes": [
   {
-   "t": "🎉 Bonne année 2027 !"
+   "t": "🎟️ Active ton Premium avec un simple code"
   }
  ],
  "mats": {
@@ -115,6 +115,15 @@
  },
  "hist": [
   {
+   "v": "4866610a76",
+   "date": "2027-01-01",
+   "notes": [
+    {
+     "t": "🎟️ Active ton Premium avec un simple code"
+    }
+   ]
+  },
+  {
    "v": "ae6091d7a2",
    "date": "2027-01-01",
    "notes": [
@@ -206,18 +215,10 @@
      "t": "Nouvelle mise à jour"
     }
    ]
-  },
-  {
-   "v": "272dfe26b3",
-   "date": "2026-12-22",
-   "notes": [
-    {
-     "t": "Le cours complet est maintenant directement dans chaque matière"
-    }
-   ]
   }
  ],
  "moteur": 2,
  "format": 2,
- "oblig": 1
+ "oblig": 1,
+ "auto": 2
 }
